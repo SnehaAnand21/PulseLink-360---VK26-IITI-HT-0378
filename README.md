@@ -11,10 +11,10 @@
 - **Caregiver & Hospital ER Dashboard:** https://snehaanand21.github.io/PulseLink-360---VK26-IITI-HT-0378/
 - **Wearable Edge Twin & Fail-Safe Tester:** https://snehaanand21.github.io/PulseLink-360---VK26-IITI-HT-0378/simulator.html
 - **Interactive 3D CAD Explorer:** https://snehaanand21.github.io/PulseLink-360---VK26-IITI-HT-0378/3d_prototype.html
-- **Stage 3 Presentation (PPTX):** https://github.com/SnehaAnand21/PulseLink-360---VK26-IITI-HT-0378/blob/main/presentation/PulseLink360_Stage3_VK26-IITI-HT-0378.pptx
-- **Stage 3 Presentation (PDF):** https://github.com/SnehaAnand21/PulseLink-360---VK26-IITI-HT-0378/blob/main/presentation/PulseLink360_Stage3_VK26-IITI-HT-0378.pdf
 - **Stage 2 Presentation (PPTX):** https://github.com/SnehaAnand21/PulseLink-360---VK26-IITI-HT-0378/blob/main/presentation/PulseLink360_Stage2_VK26-IITI-HT-0378.pptx
 - **Stage 2 Presentation (PDF):** https://github.com/SnehaAnand21/PulseLink-360---VK26-IITI-HT-0378/blob/main/presentation/PulseLink360_Stage2_VK26-IITI-HT-0378.pdf
+- **Stage 3 Presentation (PPTX):** https://github.com/SnehaAnand21/PulseLink-360---VK26-IITI-HT-0378/blob/main/presentation/PulseLink360_Stage3_VK26-IITI-HT-0378.pptx
+- **Stage 3 Presentation (PDF):** https://github.com/SnehaAnand21/PulseLink-360---VK26-IITI-HT-0378/blob/main/presentation/PulseLink360_Stage3_VK26-IITI-HT-0378.pdf
 
 ---
 
