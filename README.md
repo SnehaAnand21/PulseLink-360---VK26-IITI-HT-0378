@@ -6,6 +6,14 @@
 
 ---
 
+## Live Public Prototype
+
+- **Caregiver & Hospital ER Dashboard:** https://snehaanand21.github.io/PulseLink-360---VK26-IITI-HT-0378/
+- **Wearable Edge Twin & Fail-Safe Tester:** https://snehaanand21.github.io/PulseLink-360---VK26-IITI-HT-0378/simulator.html
+- **Interactive 3D CAD Explorer:** https://snehaanand21.github.io/PulseLink-360---VK26-IITI-HT-0378/3d_prototype.html
+
+---
+
 ## Repository Contents
 
 | Path | Purpose |
