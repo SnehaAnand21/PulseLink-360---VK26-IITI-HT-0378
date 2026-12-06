@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseLink 360 — Caregiver & Hospital ER Dashboard [VK26-IITI-HT-0378]</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #121c2f;
+      --border: #23324d;
+      --text: #e6edf7;
+      --muted: #8da2c0;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .title h1 { margin: 0; font-size: 1.35rem; letter-spacing: 0.2px; }
+    .title p { margin: 3px 0 0; color: var(--muted); font-size: 0.85rem; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill {
+      padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+      border: 1px solid var(--border); background: var(--card);
+    }
+    .pill.online { border-color: var(--ok); color: var(--ok); }
+    .pill.offline { border-color: var(--danger); color: var(--danger); }
+    .btn {
+      background: #1e293b; color: var(--text); border: 1px solid var(--border);
+      padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 0.82rem; font-weight: 600;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn.primary { background: #0284c7; border-color: #0284c7; }
+    .btn.danger { background: #b91c1c; border-color: #dc2626; }
+    .btn.success { background: #047857; border-color: #10b981; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .grid-2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; margin-bottom: 18px; }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 0.95rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+    .metric { font-size: 2rem; font-weight: 700; margin: 4px 0; }
+    .sub { color: var(--muted); font-size: 0.82rem; }
+
+    .alert-banner {
+      display: none; padding: 16px; border-radius: 12px; margin-bottom: 18px;
+      border: 2px solid var(--warn); background: rgba(245, 158, 11, 0.12);
+      justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+    .alert-banner.er { border-color: var(--danger); background: rgba(239, 68, 68, 0.15); }
+    .alert-banner.ack { border-color: var(--ok); background: rgba(16, 185, 129, 0.12); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    .status-tag {
+      padding: 2px 8px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; display: inline-block;
+    }
+    .st-CAREGIVER_ALERTED { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .st-ER_DISPATCHED { background: rgba(239, 68, 68, 0.25); color: #f87171; }
+    .st-ACKNOWLEDGED { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .st-RESOLVED { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
+    canvas { width: 100%; height: 150px; background: #09101d; border-radius: 8px; border: 1px solid var(--border); }
+    .handoff-kv { display: grid; grid-template-columns: 130px 1fr; gap: 6px; font-size: 0.85rem; }
+    .handoff-kv span:nth-child(odd) { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title">
+      <h1>PulseLink 360 — Caregiver &amp; Hospital Triage Dashboard</h1>
+      <p>Vishwakarma Awards 2026-27 • Application ID: VK26-IITI-HT-0378 • Health Tech</p>
+    </div>
+    <div class="badges">
+      <span id="onlineBadge" class="pill offline">DEVICE OFFLINE</span>
+      <span id="batteryBadge" class="pill">Battery: --%</span>
+      <span id="sqiBadge" class="pill">SQI: --</span>
+      <span id="linkBadge" class="pill">Link: --</span>
+      <a class="btn" href="/3d">3D CAD View</a>
+      <a class="btn" href="/simulator">Wearable Twin</a>
+      <a class="btn primary" href="/api/v1/export/bench.csv">Export Bench CSV</a>
+      <button class="btn danger" onclick="triggerTestSos()">Bench Test SOS</button>
+    </div>
+  </header>
+
+  <div id="alertBanner" class="alert-banner">
+    <div>
+      <strong id="alertTitle">ACTIVE EMERGENCY</strong>
+      <div id="alertDesc" class="sub" style="color: var(--text); margin-top: 4px;"></div>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn success" onclick="ackLatestAlert('Caregiver')">Caregiver Ack</button>
+      <button class="btn primary" onclick="ackLatestAlert('ER Team')">ER Team Ack</button>
+      <button class="btn" onclick="resolveLatestAlert()">Mark Resolved</button>
+    </div>
+  </div>
+
+  <section class="grid-4">
+    <div class="card">
+      <h2>Heart Rate (MAX30102)</h2>
+      <div id="valHr" class="metric">-- <span style="font-size:1rem;color:var(--muted)">bpm</span></div>
+      <div class="sub">Target: 1 Hz update • ±3 bpm at rest</div>
+    </div>
+    <div class="card">
+      <h2>SpO₂ (MAX30102)</h2>
+      <div id="valSpo2" class="metric">-- <span style="font-size:1rem;color:var(--muted)">%</span></div>
+      <div class="sub">Motion-gated screening • ±3% target</div>
+    </div>
+    <div class="card">
+      <h2>Body Temp (MAX30205)</h2>
+      <div id="valTemp" class="metric">-- <span style="font-size:1rem;color:var(--muted)">°C</span></div>
+      <div class="sub">Target: ±0.2 °C skin contact</div>
+    </div>
+    <div class="card">
+      <h2>Motion &amp; GNSS (LIS3DH / A7672S)</h2>
+      <div id="valAccel" class="metric">-- <span style="font-size:1rem;color:var(--muted)">g</span></div>
+      <div id="valGps" class="sub">GPS: Waiting for fix...</div>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <h2>Live Vitals Trend (Last 60 Samples)</h2>
+      <canvas id="trendCanvas" width="700" height="160"></canvas>
+      <div class="sub" style="margin-top:8px;">
+        <span style="color:#38bdf8;">■ Heart Rate (bpm)</span> &nbsp;&nbsp;
+        <span style="color:#10b981;">■ SpO₂ (%)</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Auto-Packaged ER &amp; Caregiver Handoff</h2>
+      <div id="handoffBox" class="handoff-kv">
+        <span>Patient</span><span id="pName">--</span>
+        <span>Conditions</span><span id="pCond">--</span>
+        <span>Caregiver</span><span id="pCare">--</span>
+        <span>ER Desk</span><span id="pEr">--</span>
+        <span>Last Location</span><span id="pLoc">No active alert</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <h2>Escalation Incidents (60s Auto-Escalate)</h2>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Trigger</th><th>Status</th><th>Countdown</th><th>Responder</th></tr>
+        </thead>
+        <tbody id="alertsBody"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>System Audit Log</h2>
+      <table>
+        <thead>
+          <tr><th>Time (UTC)</th><th>Event</th><th>Details</th></tr>
+        </thead>
+        <tbody id="auditBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <script>
+    let latestActiveAlertId = null;
+
+    function drawChart(history) {
+      const canvas = document.getElementById('trendCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (!history || history.length < 2) {
+        ctx.fillStyle = '#8da2c0';
+        ctx.font = '13px system-ui';
+        ctx.fillText('Waiting for wearable telemetry stream...', 18, 82);
+        return;
+      }
+      const w = canvas.width, h = canvas.height, pad = 16;
+      const plotSeries = (key, minV, maxV, color) => {
+        ctx.beginPath();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.2;
+        history.forEach((pt, idx) => {
+          const val = Number(pt[key]);
+          if (Number.isNaN(val)) return;
+          const x = pad + (idx / (history.length - 1)) * (w - 2 * pad);
+          const norm = Math.max(0, Math.min(1, (val - minV) / (maxV - minV)));
+          const y = h - pad - norm * (h - 2 * pad);
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      };
+      plotSeries('hr_bpm', 40, 160, '#38bdf8');
+      plotSeries('spo2_pct', 80, 100, '#10b981');
+    }
+
+    async function refresh() {
+      try {
+        const res = await fetch('/api/v1/status');
+        const data = await res.json();
+
+        const ob = document.getElementById('onlineBadge');
+        ob.textContent = data.device_online ? 'DEVICE ONLINE' : 'DEVICE OFFLINE';
+        ob.className = 'pill ' + (data.device_online ? 'online' : 'offline');
+
+        const t = data.latest_telemetry;
+        if (t) {
+          document.getElementById('valHr').innerHTML = `${t.hr_bpm != null ? Number(t.hr_bpm).toFixed(0) : '--'} <span style="font-size:1rem;color:var(--muted)">bpm</span>`;
+          document.getElementById('valSpo2').innerHTML = `${t.spo2_pct != null ? Number(t.spo2_pct).toFixed(0) : '--'} <span style="font-size:1rem;color:var(--muted)">%</span>`;
+          document.getElementById('valTemp').innerHTML = `${t.temp_c != null ? Number(t.temp_c).toFixed(1) : '--'} <span style="font-size:1rem;color:var(--muted)">°C</span>`;
+          document.getElementById('valAccel').innerHTML = `${t.accel_mag_g != null ? Number(t.accel_mag_g).toFixed(2) : '--'} <span style="font-size:1rem;color:var(--muted)">g</span>`;
+          document.getElementById('batteryBadge').textContent = `Battery: ${t.battery_pct ?? '--'}%`;
+          document.getElementById('sqiBadge').textContent = `SQI: ${t.sqi ?? '--'}/100`;
+          document.getElementById('linkBadge').textContent = `Link: ${t.link_type || 'LTE_CAT1'}`;
+
+          const gpsEl = document.getElementById('valGps');
+          if (t.lat != null && t.lon != null) {
+            const url = `https://maps.google.com/?q=${Number(t.lat).toFixed(6)},${Number(t.lon).toFixed(6)}`;
+            gpsEl.innerHTML = `GPS: <a href="${url}" target="_blank" style="color:var(--accent)">${Number(t.lat).toFixed(4)}, ${Number(t.lon).toFixed(4)}</a>`;
+          } else {
+            gpsEl.textContent = 'GPS: No indoor/cold fix yet';
+          }
+        }
+
+        const p = data.patient_profile;
+        document.getElementById('pName').textContent = `${p.name} (${p.age}y) • ${p.patient_id}`;
+        document.getElementById('pCond').textContent = p.conditions;
+        document.getElementById('pCare').textContent = `${p.caregiver_name} (${p.caregiver_phone})`;
+        document.getElementById('pEr').textContent = p.er_contact;
+
+        const h = data.active_handoff;
+        const banner = document.getElementById('alertBanner');
+        const activeAlert = (data.alerts || []).find(a => a.status !== 'RESOLVED');
+        if (activeAlert) {
+          latestActiveAlertId = activeAlert.id;
+          banner.style.display = 'flex';
+          banner.className = 'alert-banner' + (activeAlert.status === 'ER_DISPATCHED' ? ' er' : activeAlert.status === 'ACKNOWLEDGED' ? ' ack' : '');
+          document.getElementById('alertTitle').textContent = `ALERT #${activeAlert.id}: ${activeAlert.trigger} — ${activeAlert.status}`;
+          document.getElementById('alertDesc').textContent =
+            activeAlert.status === 'CAREGIVER_ALERTED'
+              ? `Auto-escalates to ER Team in ${activeAlert.seconds_until_escalation}s unless acknowledged.`
+              : `Acknowledged by: ${activeAlert.acknowledged_by || 'Pending ER dispatch'}`;
+          if (h && h.location && h.location.maps_url) {
+            document.getElementById('pLoc').innerHTML = `<a href="${h.location.maps_url}" target="_blank" style="color:var(--accent)">Open GNSS Pin</a>`;
+          }
+        } else {
+          latestActiveAlertId = null;
+          banner.style.display = 'none';
+          document.getElementById('pLoc').textContent = 'No active alert';
+        }
+
+        const ab = document.getElementById('alertsBody');
+        ab.innerHTML = (data.alerts || []).slice(0, 8).map(a => `
+          <tr>
+            <td>#${a.id}</td>
+            <td>${a.trigger}</td>
+            <td><span class="status-tag st-${a.status}">${a.status}</span></td>
+            <td>${a.status === 'CAREGIVER_ALERTED' ? a.seconds_until_escalation + 's' : '--'}</td>
+            <td>${a.acknowledged_by || '--'}</td>
+          </tr>
+        `).join('');
+
+        const aub = document.getElementById('auditBody');
+        aub.innerHTML = (data.audit_log || []).slice(0, 8).map(l => `
+          <tr>
+            <td>${(l.timestamp || '').slice(11, 19)}</td>
+            <td><strong>${l.event_type}</strong></td>
+            <td>${l.detail}</td>
+          </tr>
+        `).join('');
+
+        drawChart(data.telemetry_history);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function triggerTestSos() {
+      await fetch('/api/v1/alerts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          device_id: 'PL360-BENCH-TEST',
+          trigger: 'MANUAL_SOS_BENCH',
+          hr_bpm: 112,
+          spo2_pct: 94,
+          temp_c: 36.9,
+          battery_pct: 90
+        })
+      });
+      refresh();
+    }
+
+    async function ackLatestAlert(responder) {
+      if (!latestActiveAlertId) return;
+      await fetch(`/api/v1/alerts/${latestActiveAlertId}/ack`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ responder })
+      });
+      refresh();
+    }
+
+    async function resolveLatestAlert() {
+      if (!latestActiveAlertId) return;
+      await fetch(`/api/v1/alerts/${latestActiveAlertId}/resolve`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ note: 'Closed from Dashboard' })
+      });
+      refresh();
+    }
+
+    refresh();
+    setInterval(refresh, 1000);
+  </script>
+</body>
+</html>

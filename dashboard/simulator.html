@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseLink 360 — Software Wearable Edge Twin [VK26-IITI-HT-0378]</title>
+  <style>
+    :root {
+      --bg: #09101d; --card: #121c2f; --border: #243552; --text: #e6edf7; --muted: #8da2c0;
+      --accent: #38bdf8; --ok: #10b981; --warn: #f59e0b; --danger: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 16px;
+    }
+    h1 { margin: 0; font-size: 1.25rem; }
+    .sub { color: var(--muted); font-size: 0.84rem; margin-top: 3px; }
+    .notice {
+      padding: 10px 14px; border-radius: 10px; border: 1px solid var(--warn);
+      background: rgba(245, 158, 11, 0.12); color: #fde68a; font-size: 0.84rem; margin-bottom: 16px;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 18px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .card h2 { margin: 0 0 12px; font-size: 0.92rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; }
+    .btn {
+      display: inline-block; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: #1e293b; color: var(--text); cursor: pointer; font-size: 0.82rem; font-weight: 600;
+      text-decoration: none; margin: 4px 4px 4px 0;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn.ok { background: #047857; border-color: #10b981; }
+    .btn.warn { background: #b45309; border-color: #f59e0b; }
+    .btn.danger { background: #b91c1c; border-color: #ef4444; }
+    .btn.primary { background: #0284c7; border-color: #38bdf8; }
+    .row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #1b2840; font-size: 0.86rem; }
+    .row span:first-child { color: var(--muted); }
+    pre {
+      background: #070d18; border: 1px solid var(--border); border-radius: 8px; padding: 10px;
+      font-size: 0.78rem; color: #a5f3fc; overflow-x: auto; max-height: 200px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>PulseLink 360 — Wearable Edge Twin &amp; Escalation Tester</h1>
+      <div class="sub">VK26-IITI-HT-0378 • Streams live packets into the real backend &amp; Caregiver/ER Dashboard</div>
+    </div>
+    <div>
+      <a class="btn primary" href="/">Open Caregiver/ER Dashboard</a>
+      <a class="btn" href="/3d">Open 3D CAD View</a>
+    </div>
+  </header>
+
+  <div class="notice">
+    <strong>SOFTWARE SIMULATION MODE:</strong> This page generates software-emulated sensor packets to verify the cloud escalation engine, 30s cancel window, offline queue, and ER handoff UI. Do not represent simulated runs as physical lab sensor trials.
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>1. Edge Scenario Controls</h2>
+      <button class="btn ok" onclick="setScenario('NORMAL')">Normal Rest (HR 74, SpO₂ 98%)</button>
+      <button class="btn warn" onclick="setScenario('MOTION')">Motion Artifact (SQI 35 — Suppressed)</button>
+      <button class="btn danger" onclick="triggerCancelWindow('FALL_DETECTED')">Simulate Fall + 5s Stillness</button>
+      <button class="btn danger" onclick="triggerCancelWindow('ABNORMAL_HR')">Simulate Tachycardia (146 bpm)</button>
+      <button class="btn danger" onclick="triggerCancelWindow('LOW_SPO2')">Simulate Hypoxia (SpO₂ 86%)</button>
+      <button class="btn danger" onclick="triggerCancelWindow('MANUAL_SOS')">Press Physical SOS Button</button>
+    </div>
+
+    <div class="card">
+      <h2>2. Wearable Local State &amp; Cancel Window</h2>
+      <div class="row"><span>Device State</span><strong id="devState">NORMAL</strong></div>
+      <div class="row"><span>Cancel Countdown</span><strong id="cancelLeft">--</strong></div>
+      <div class="row"><span>Haptic + Buzzer</span><strong id="actuatorState">OFF</strong></div>
+      <div class="row"><span>Offline Queue Size</span><strong id="queueSize">0</strong></div>
+      <div style="margin-top:12px;">
+        <button class="btn ok" onclick="pressCancel()">Patient Cancel (Within 30s)</button>
+        <button class="btn warn" onclick="toggleOffline()">Toggle LTE Offline Mode</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3. Live Packet State</h2>
+      <div class="row"><span>HR / SpO₂ / Temp</span><strong id="vitalsText">74 bpm / 98% / 36.7 °C</strong></div>
+      <div class="row"><span>Accel / SQI</span><strong id="motionText">1.00 g / SQI 94</strong></div>
+      <div class="row"><span>Battery / GNSS</span><strong id="powerText">89% / 13.0319, 80.1812</strong></div>
+      <div class="row"><span>Link Mode</span><strong id="linkMode">LTE_CAT1 (Online)</strong></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Live Telemetry / Escalation Log</h2>
+    <pre id="logBox"></pre>
+  </div>
+
+  <script>
+    let scenario = 'NORMAL';
+    let deviceState = 'NORMAL';
+    let activeTrigger = 'NONE';
+    let cancelRemaining = 0;
+    let offlineMode = false;
+    let offlineQueue = [];
+    let tickCount = 0;
+
+    function log(msg) {
+      const box = document.getElementById('logBox');
+      const ts = new Date().toISOString().slice(11, 19);
+      box.textContent = `[${ts}] ${msg}\n` + box.textContent.slice(0, 3500);
+    }
+
+    function setScenario(s) {
+      scenario = s;
+      if (s === 'MOTION') {
+        deviceState = 'POOR_CONTACT_PROMPT';
+        log('SQI dropped to 35 during wrist motion -> SpO2 alert suppressed, haptic strap prompt active.');
+      } else {
+        deviceState = 'NORMAL';
+        log('Scenario set to NORMAL REST.');
+      }
+      renderUi();
+    }
+
+    function triggerCancelWindow(trigger) {
+      activeTrigger = trigger;
+      deviceState = 'CANCEL_WINDOW';
+      cancelRemaining = 30;
+      log(`Trigger [${trigger}] -> Entered 30s haptic+buzzer patient cancel window.`);
+      renderUi();
+    }
+
+    function pressCancel() {
+      if (deviceState !== 'CANCEL_WINDOW') return;
+      log(`Patient pressed CANCEL with ${cancelRemaining}s left -> False alarm prevented.`);
+      deviceState = 'NORMAL';
+      activeTrigger = 'NONE';
+      cancelRemaining = 0;
+      renderUi();
+    }
+
+    async function toggleOffline() {
+      offlineMode = !offlineMode;
+      log(offlineMode ? 'LTE link set OFFLINE -> packets will queue locally.' : 'LTE link RECOVERED -> flushing offline queue...');
+      if (!offlineMode) {
+        while (offlineQueue.length > 0) {
+          const pkt = offlineQueue.shift();
+          await sendPacket(pkt);
+        }
+      }
+      renderUi();
+    }
+
+    function currentVitals() {
+      const jitter = Math.sin(tickCount * 0.6);
+      if (scenario === 'MOTION') {
+        return { hr: 88 + jitter * 4, spo2: 89, temp: 36.6, g: 1.85, sqi: 35 };
+      }
+      if (activeTrigger === 'ABNORMAL_HR') {
+        return { hr: 146 + jitter * 2, spo2: 95, temp: 37.1, g: 1.01, sqi: 92 };
+      }
+      if (activeTrigger === 'LOW_SPO2') {
+        return { hr: 102 + jitter * 2, spo2: 86, temp: 36.9, g: 1.00, sqi: 91 };
+      }
+      if (activeTrigger === 'FALL_DETECTED') {
+        return { hr: 118 + jitter * 3, spo2: 94, temp: 36.8, g: 1.02, sqi: 89 };
+      }
+      return { hr: 74 + jitter * 2, spo2: 98, temp: 36.7, g: 1.00, sqi: 94 };
+    }
+
+    async function sendPacket(pkt) {
+      if (offlineMode) {
+        if (pkt.is_alert) {
+          offlineQueue.push(pkt);
+          log(`Queued alert [${pkt.trigger}] offline (queue=${offlineQueue.length}).`);
+        }
+        return;
+      }
+      await fetch('/api/v1/telemetry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(pkt)
+      });
+    }
+
+    function renderUi() {
+      const v = currentVitals();
+      document.getElementById('devState').textContent = deviceState;
+      document.getElementById('cancelLeft').textContent = deviceState === 'CANCEL_WINDOW' ? `${cancelRemaining}s` : '--';
+      document.getElementById('actuatorState').textContent =
+        deviceState === 'CANCEL_WINDOW' ? 'VIB + BUZZER PULSING' :
+        deviceState === 'POOR_CONTACT_PROMPT' ? 'GENTLE STRAP PROMPT' : 'OFF';
+      document.getElementById('queueSize').textContent = String(offlineQueue.length);
+      document.getElementById('vitalsText').textContent = `${v.hr.toFixed(0)} bpm / ${v.spo2.toFixed(0)}% / ${v.temp.toFixed(1)} °C`;
+      document.getElementById('motionText').textContent = `${v.g.toFixed(2)} g / SQI ${v.sqi}`;
+      document.getElementById('linkMode').textContent = offlineMode ? 'OFFLINE (Store-and-Forward)' : 'LTE_CAT1 (Online)';
+    }
+
+    setInterval(async () => {
+      tickCount++;
+      let isAlert = false;
+      if (deviceState === 'CANCEL_WINDOW') {
+        cancelRemaining--;
+        if (cancelRemaining <= 0) {
+          deviceState = 'ALERT_ACTIVE';
+          isAlert = true;
+          log(`30s cancel expired -> Dispatched [${activeTrigger}] to Caregiver/ER backend!`);
+        }
+      }
+
+      const v = currentVitals();
+      await sendPacket({
+        device_id: 'PL360-TWIN-SIM',
+        hr_bpm: Number(v.hr.toFixed(1)),
+        spo2_pct: Number(v.spo2.toFixed(1)),
+        temp_c: Number(v.temp.toFixed(1)),
+        accel_mag_g: Number(v.g.toFixed(2)),
+        sqi: v.sqi,
+        battery_pct: 89,
+        lat: 13.0319,
+        lon: 80.1812,
+        link_type: offlineMode ? 'OFFLINE_BUFFERED' : 'SOFTWARE_TWIN',
+        is_alert: isAlert,
+        trigger: activeTrigger
+      });
+
+      if (isAlert) {
+        deviceState = 'NORMAL';
+        activeTrigger = 'NONE';
+      }
+      renderUi();
+    }, 1000);
+
+    renderUi();
+  </script>
+</body>
+</html>

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseLink 360 — 3D CAD &amp; Exploded Architecture Viewer [VK26-IITI-HT-0378]</title>
+  <style>
+    :root {
+      --bg: #080f1d;
+      --panel: #111c30;
+      --border: #233350;
+      --text: #e6edf7;
+      --muted: #8ca2c0;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 12px 20px; border-bottom: 1px solid var(--border); background: var(--panel);
+    }
+    header h1 { margin: 0; font-size: 1.05rem; }
+    header p { margin: 2px 0 0; font-size: 0.78rem; color: var(--muted); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      background: #1c2b45; color: var(--text); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 0.8rem; font-weight: 600;
+      text-decoration: none;
+    }
+    .btn:hover, .btn.active { border-color: var(--accent); background: #0f3a5c; }
+    .main { position: relative; flex: 1; display: grid; grid-template-columns: 1fr 310px; overflow: hidden; }
+    @media (max-width: 900px) { .main { grid-template-columns: 1fr; } .sidebar { display: none; } }
+    canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+    canvas:active { cursor: grabbing; }
+    .sidebar {
+      background: var(--panel); border-left: 1px solid var(--border); padding: 16px; overflow-y: auto;
+    }
+    .sidebar h2 { margin: 0 0 10px; font-size: 0.88rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; }
+    .layer-card {
+      background: #0d1626; border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 10px;
+    }
+    .layer-card strong { font-size: 0.85rem; display: block; margin-bottom: 4px; }
+    .layer-card span { font-size: 0.76rem; color: var(--muted); line-height: 1.35; display: block; }
+    .notice {
+      position: absolute; left: 16px; bottom: 14px; background: rgba(15, 23, 42, 0.88);
+      border: 1px solid #f59e0b; color: #fde68a; padding: 7px 12px; border-radius: 8px;
+      font-size: 0.75rem; pointer-events: none;
+    }
+    .slider-wrap { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>PulseLink 360 — Interactive 3D CAD &amp; Subsystem Animation</h1>
+      <p>VK26-IITI-HT-0378 • Drag to rotate 360° • Architecture &amp; Exploded Stack Visualization</p>
+    </div>
+    <div class="controls">
+      <div class="slider-wrap">
+        <span>Explode</span>
+        <input id="explodeRange" type="range" min="0" max="100" value="65" />
+      </div>
+      <button id="btnAutoExplode" class="btn active" onclick="toggleAutoExplode()">Animate Stack</button>
+      <button class="btn" onclick="setMode('normal')">Normal PPG</button>
+      <button class="btn" onclick="setMode('cancel')">30s Cancel Pulse</button>
+      <button class="btn" onclick="setMode('alert')">LTE+GNSS Alert</button>
+      <a class="btn" href="/">Live Dashboard</a>
+    </div>
+  </header>
+
+  <div class="main">
+    <canvas id="c3d"></canvas>
+    <div class="notice">
+      <strong>3D CAD VISUALIZATION ONLY</strong> — Concept architecture model for Slide 2 / intro explainer (not physical lab footage).
+    </div>
+    <aside class="sidebar">
+      <h2>Exploded Layer Stack (44 × 38 × 12 mm)</h2>
+      <div class="layer-card">
+        <strong style="color:#7dd3fc;">1. Top Cover (PETG/ASA)</strong>
+        <span>2.0 mm protective shell, sealed red SOS push-button (P0.11), and acoustic port for alert buzzer (P0.14).</span>
+      </div>
+      <div class="layer-card">
+        <strong style="color:#34d399;">2. Main Carrier PCB</strong>
+        <span>Nordic nRF52840 BLE MCU, SIMCom A7672S-LASE LTE Cat-1 + GNSS, MAX30102 (0x57), MAX30205 (0x48), LIS3DH (0x18), TPS62743 + MCP73831 + 1000 µF cap.</span>
+      </div>
+      <div class="layer-card">
+        <strong style="color:#fbbf24;">3. 600 mAh LiPo Battery Bay</strong>
+        <span>3.7 V foam-isolated LiPo cell with NTC thermal cut-off (45 °C), vented away from LTE modem burst heat.</span>
+      </div>
+      <div class="layer-card">
+        <strong style="color:#c084fc;">4. Bottom Case &amp; Strap</strong>
+        <span>Clear polycarbonate optical lens (660/880 nm) + MAX30205 skin-contact window + medical-grade silicone strap.</span>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('c3d');
+    const ctx = canvas.getContext('2d');
+    const explodeSlider = document.getElementById('explodeRange');
+
+    let yaw = 0.65;
+    let pitch = 0.42;
+    let autoRotate = true;
+    let autoExplode = true;
+    let mode = 'normal';
+    let dragging = false;
+    let lastX = 0, lastY = 0;
+
+    function resize() {
+      canvas.width = canvas.clientWidth * window.devicePixelRatio;
+      canvas.height = canvas.clientHeight * window.devicePixelRatio;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    canvas.addEventListener('mousedown', e => { dragging = true; autoRotate = false; lastX = e.clientX; lastY = e.clientY; });
+    window.addEventListener('mouseup', () => { dragging = false; });
+    window.addEventListener('mousemove', e => {
+      if (!dragging) return;
+      yaw += (e.clientX - lastX) * 0.008;
+      pitch = Math.max(-1.2, Math.min(1.2, pitch + (e.clientY - lastY) * 0.008));
+      lastX = e.clientX; lastY = e.clientY;
+    });
+
+    explodeSlider.addEventListener('input', () => { autoExplode = false; document.getElementById('btnAutoExplode').classList.remove('active'); });
+    function toggleAutoExplode() {
+      autoExplode = !autoExplode;
+      document.getElementById('btnAutoExplode').classList.toggle('active', autoExplode);
+    }
+    function setMode(m) { mode = m; }
+
+    function rotPoint(x, y, z) {
+      const cy = Math.cos(yaw), sy = Math.sin(yaw);
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const x1 = x * cy - z * sy;
+      const z1 = x * sy + z * cy;
+      const y2 = y * cp - z1 * sp;
+      const z2 = y * sp + z1 * cp;
+      return { x: x1, y: y2, z: z2 };
+    }
+
+    function project(p, scale, cx, cy) {
+      const fov = 560;
+      const k = fov / (fov + p.z + 240);
+      return { x: cx + p.x * scale * k, y: cy - p.y * scale * k, z: p.z, k };
+    }
+
+    function makeBoxFaces(cx, cy, cz, sx, sy, sz, colorTop, colorSide, colorDark, label) {
+      const hx = sx / 2, hy = sy / 2, hz = sz / 2;
+      const v = [
+        [cx - hx, cy - hy, cz - hz], [cx + hx, cy - hy, cz - hz],
+        [cx + hx, cy + hy, cz - hz], [cx - hx, cy + hy, cz - hz],
+        [cx - hx, cy - hy, cz + hz], [cx + hx, cy - hy, cz + hz],
+        [cx + hx, cy + hy, cz + hz], [cx - hx, cy + hy, cz + hz],
+      ];
+      const defs = [
+        { idx: [3, 2, 6, 7], col: colorTop, lbl: label }, // top (+y)
+        { idx: [0, 1, 5, 4], col: colorDark },            // bottom (-y)
+        { idx: [4, 5, 6, 7], col: colorSide },            // front (+z)
+        { idx: [0, 1, 2, 3], col: colorDark },            // back (-z)
+        { idx: [1, 2, 6, 5], col: colorSide },            // right (+x)
+        { idx: [0, 3, 7, 4], col: colorDark },            // left (-x)
+      ];
+      return defs.map(d => {
+        const pts = d.idx.map(i => rotPoint(v[i][0], v[i][1], v[i][2]));
+        const avgZ = pts.reduce((s, p) => s + p.z, 0) / 4;
+        return { pts, avgZ, col: d.col, lbl: d.lbl };
+      });
+    }
+
+    function drawFrame(tMs) {
+      const t = tMs * 0.001;
+      if (autoRotate) yaw += 0.006;
+      if (autoExplode) {
+        const val = 50 + 50 * Math.sin(t * 0.9);
+        explodeSlider.value = Math.round(val);
+      }
+      const ex = Number(explodeSlider.value) / 100.0;
+
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Subtle radial backdrop
+      const grad = ctx.createRadialGradient(w * 0.5, h * 0.48, 20, w * 0.5, h * 0.48, Math.max(w, h) * 0.55);
+      grad.addColorStop(0, '#12223d');
+      grad.addColorStop(1, '#080f1d');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      const scale = Math.min(w, h) / 290;
+      const cx = w * 0.5, cy = h * 0.52;
+      const gap = ex * 38;
+
+      let faces = [];
+      // Silicone straps (left & right along X)
+      faces.push(...makeBoxFaces(-78, -gap * 1.4 - 14, 0, 74, 4, 34, '#334155', '#1e293b', '#0f172a'));
+      faces.push(...makeBoxFaces(78, -gap * 1.4 - 14, 0, 74, 4, 34, '#334155', '#1e293b', '#0f172a'));
+
+      // Layer 4: Bottom Case + Optical Window
+      const yBot = -gap * 1.35 - 12;
+      faces.push(...makeBoxFaces(0, yBot, 0, 88, 8, 76, '#1e3a5f', '#172554', '#0f172a', 'Bottom Case + PC Lens'));
+      faces.push(...makeBoxFaces(0, yBot - 4.5, 0, 26, 2, 26, '#38bdf8', '#0284c7', '#0369a1'));
+
+      // Layer 3: 600 mAh LiPo Battery
+      const yBat = -gap * 0.45 - 2;
+      faces.push(...makeBoxFaces(0, yBat, 0, 62, 10, 50, '#f59e0b', '#d97706', '#92400e', '600 mAh LiPo (Foam-Isolated)'));
+
+      // Layer 2: Main PCB + ICs
+      const yPcb = gap * 0.45 + 6;
+      faces.push(...makeBoxFaces(0, yPcb, 0, 78, 4, 66, '#059669', '#047857', '#064e3b', 'Main Carrier PCB'));
+      faces.push(...makeBoxFaces(-16, yPcb + 4, -8, 22, 4, 22, '#1e293b', '#0f172a', '#020617', 'nRF52840'));
+      faces.push(...makeBoxFaces(18, yPcb + 4.5, 4, 26, 5, 24, '#dc2626', '#991b1b', '#7f1d1d', 'A7672S LTE'));
+      faces.push(...makeBoxFaces(-18, yPcb + 3.5, 18, 12, 3, 10, '#0284c7', '#0369a1', '#0c4a6e', 'MAX30102'));
+      faces.push(...makeBoxFaces(2, yPcb + 3.5, 18, 10, 3, 10, '#0ea5e9', '#0284c7', '#0c4a6e', 'LIS3DH'));
+
+      // Layer 1: Top Cover + SOS Button
+      const yTop = gap * 1.45 + 16;
+      faces.push(...makeBoxFaces(0, yTop, 0, 88, 10, 76, '#1d4ed8', '#1e40af', '#172554', 'PETG Top Cover'));
+      faces.push(...makeBoxFaces(32, yTop + 6, -20, 14, 5, 14, '#ef4444', '#b91c1c', '#7f1d1d', 'SOS'));
+
+      // Sort back-to-front
+      faces.sort((a, b) => b.avgZ - a.avgZ);
+
+      for (const f of faces) {
+        const pp = f.pts.map(pt => project(pt, scale, cx, cy));
+        ctx.beginPath();
+        ctx.moveTo(pp[0].x, pp[0].y);
+        for (let i = 1; i < pp.length; i++) ctx.lineTo(pp[i].x, pp[i].y);
+        ctx.closePath();
+        ctx.fillStyle = f.col;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        if (f.lbl && ex > 0.2) {
+          const lx = pp.reduce((s, p) => s + p.x, 0) / 4;
+          const ly = pp.reduce((s, p) => s + p.y, 0) / 4;
+          ctx.fillStyle = 'rgba(255,255,255,0.92)';
+          ctx.font = `bold ${Math.max(10, Math.round(11 * scale * 0.5))}px system-ui`;
+          ctx.textAlign = 'center';
+          ctx.fillText(f.lbl, lx, ly + 4);
+        }
+      }
+
+      // Animated mode overlays (PPG / Haptic / LTE signal rings)
+      const pulse = (t * 1.6) % 1;
+      if (mode === 'normal') {
+        const p = project(rotPoint(0, yBot - 8, 0), scale, cx, cy);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, (8 + pulse * 18) * scale * 0.6, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(16, 185, 129, ${1 - pulse})`;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      } else if (mode === 'cancel') {
+        const p = project(rotPoint(0, yTop + 8, 0), scale, cx, cy);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, (18 + pulse * 55) * scale * 0.6, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(245, 158, 11, ${1 - pulse})`;
+        ctx.lineWidth = 4;
+        ctx.stroke();
+      } else if (mode === 'alert') {
+        const p = project(rotPoint(18, yPcb + 10, 4), scale, cx, cy);
+        for (let r = 0; r < 2; r++) {
+          const ph = (pulse + r * 0.5) % 1;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, (15 + ph * 80) * scale * 0.6, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(239, 68, 68, ${1 - ph})`;
+          ctx.lineWidth = 3.5;
+          ctx.stroke();
+        }
+      }
+
+      requestAnimationFrame(drawFrame);
+    }
+
+    requestAnimationFrame(drawFrame);
+  </script>
+</body>
+</html>
