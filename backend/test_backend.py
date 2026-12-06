@@ -161,6 +161,9 @@ class BackendHttpIntegrationTests(unittest.TestCase):
         sim_html = self._req("/simulator")
         self.assertIn("Wearable Edge Twin", sim_html)
 
+        engine_js = self._req("/pulselink_engine.js")
+        self.assertIn("PulseLinkEngine", engine_js)
+
         res = self._req(
             "/api/v1/telemetry",
             {

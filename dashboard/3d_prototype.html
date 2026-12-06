@@ -6,34 +6,34 @@
   <title>PulseLink 360 — 3D CAD &amp; Exploded Architecture Viewer [VK26-IITI-HT-0378]</title>
   <style>
     :root {
-      --bg: #080f1d;
-      --panel: #111c30;
-      --border: #233350;
-      --text: #e6edf7;
-      --muted: #8ca2c0;
-      --accent: #38bdf8;
+      --bg: #080f1d; --panel: #111c30; --border: #233350; --text: #e6edf7; --muted: #8ca2c0; --accent: #38bdf8;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    body { margin: 0; background: var(--bg); color: var(--text); display: flex; flex-direction: column; min-height: 100vh; }
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 12px 20px; border-bottom: 1px solid var(--border); background: var(--panel);
+      padding: 12px 18px; border-bottom: 1px solid var(--border); background: var(--panel);
     }
-    header h1 { margin: 0; font-size: 1.05rem; }
+    header h1 { margin: 0; font-size: clamp(1rem, 2.3vw, 1.15rem); }
     header p { margin: 2px 0 0; font-size: 0.78rem; color: var(--muted); }
     .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .btn {
       background: #1c2b45; color: var(--text); border: 1px solid var(--border);
-      padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 0.8rem; font-weight: 600;
-      text-decoration: none;
+      padding: 8px 12px; min-height: 38px; border-radius: 8px; cursor: pointer; font-size: 0.8rem; font-weight: 600;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
     }
     .btn:hover, .btn.active { border-color: var(--accent); background: #0f3a5c; }
-    .main { position: relative; flex: 1; display: grid; grid-template-columns: 1fr 310px; overflow: hidden; }
-    @media (max-width: 900px) { .main { grid-template-columns: 1fr; } .sidebar { display: none; } }
-    canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+    .main { flex: 1; display: grid; grid-template-columns: 1fr 320px; min-height: 540px; }
+    .canvas-wrap { position: relative; min-height: 440px; }
+    canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
     canvas:active { cursor: grabbing; }
     .sidebar {
       background: var(--panel); border-left: 1px solid var(--border); padding: 16px; overflow-y: auto;
+    }
+    @media (max-width: 900px) {
+      .main { grid-template-columns: 1fr; }
+      .canvas-wrap { height: 55vh; min-height: 360px; }
+      .sidebar { border-left: none; border-top: 1px solid var(--border); }
     }
     .sidebar h2 { margin: 0 0 10px; font-size: 0.88rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; }
     .layer-card {
@@ -42,9 +42,9 @@
     .layer-card strong { font-size: 0.85rem; display: block; margin-bottom: 4px; }
     .layer-card span { font-size: 0.76rem; color: var(--muted); line-height: 1.35; display: block; }
     .notice {
-      position: absolute; left: 16px; bottom: 14px; background: rgba(15, 23, 42, 0.88);
-      border: 1px solid #f59e0b; color: #fde68a; padding: 7px 12px; border-radius: 8px;
-      font-size: 0.75rem; pointer-events: none;
+      position: absolute; left: 12px; right: 12px; bottom: 12px; max-width: 580px;
+      background: rgba(15, 23, 42, 0.88); border: 1px solid #f59e0b; color: #fde68a;
+      padding: 7px 12px; border-radius: 8px; font-size: 0.74rem; pointer-events: none;
     }
     .slider-wrap { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--muted); }
   </style>
@@ -53,7 +53,7 @@
   <header>
     <div>
       <h1>PulseLink 360 — Interactive 3D CAD &amp; Subsystem Animation</h1>
-      <p>VK26-IITI-HT-0378 • Drag to rotate 360° • Architecture &amp; Exploded Stack Visualization</p>
+      <p>VK26-IITI-HT-0378 • Drag or swipe to rotate 360° • Responsive Architecture Stack</p>
     </div>
     <div class="controls">
       <div class="slider-wrap">
@@ -62,16 +62,19 @@
       </div>
       <button id="btnAutoExplode" class="btn active" onclick="toggleAutoExplode()">Animate Stack</button>
       <button class="btn" onclick="setMode('normal')">Normal PPG</button>
-      <button class="btn" onclick="setMode('cancel')">30s Cancel Pulse</button>
+      <button class="btn" onclick="setMode('cancel')">30s Cancel</button>
       <button class="btn" onclick="setMode('alert')">LTE+GNSS Alert</button>
-      <a class="btn" href="/">Live Dashboard</a>
+      <a class="btn" href="simulator.html">Wearable Twin</a>
+      <a class="btn" href="index.html">Live Dashboard</a>
     </div>
   </header>
 
   <div class="main">
-    <canvas id="c3d"></canvas>
-    <div class="notice">
-      <strong>3D CAD VISUALIZATION ONLY</strong> — Concept architecture model for Slide 2 / intro explainer (not physical lab footage).
+    <div class="canvas-wrap">
+      <canvas id="c3d"></canvas>
+      <div class="notice">
+        <strong>3D CAD VISUALIZATION ONLY</strong> — Concept architecture model for Slide 2 / intro explainer (not physical lab footage).
+      </div>
     </div>
     <aside class="sidebar">
       <h2>Exploded Layer Stack (44 × 38 × 12 mm)</h2>
@@ -108,8 +111,9 @@
     let lastX = 0, lastY = 0;
 
     function resize() {
-      canvas.width = canvas.clientWidth * window.devicePixelRatio;
-      canvas.height = canvas.clientHeight * window.devicePixelRatio;
+      const wrap = canvas.parentElement;
+      canvas.width = wrap.clientWidth * window.devicePixelRatio;
+      canvas.height = wrap.clientHeight * window.devicePixelRatio;
     }
     window.addEventListener('resize', resize);
     resize();
@@ -122,6 +126,19 @@
       pitch = Math.max(-1.2, Math.min(1.2, pitch + (e.clientY - lastY) * 0.008));
       lastX = e.clientX; lastY = e.clientY;
     });
+
+    canvas.addEventListener('touchstart', e => {
+      if (e.touches.length !== 1) return;
+      dragging = true; autoRotate = false;
+      lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
+    }, { passive: true });
+    canvas.addEventListener('touchend', () => { dragging = false; });
+    canvas.addEventListener('touchmove', e => {
+      if (!dragging || e.touches.length !== 1) return;
+      yaw += (e.touches[0].clientX - lastX) * 0.009;
+      pitch = Math.max(-1.2, Math.min(1.2, pitch + (e.touches[0].clientY - lastY) * 0.009));
+      lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
+    }, { passive: true });
 
     explodeSlider.addEventListener('input', () => { autoExplode = false; document.getElementById('btnAutoExplode').classList.remove('active'); });
     function toggleAutoExplode() {
@@ -155,12 +172,12 @@
         [cx + hx, cy + hy, cz + hz], [cx - hx, cy + hy, cz + hz],
       ];
       const defs = [
-        { idx: [3, 2, 6, 7], col: colorTop, lbl: label }, // top (+y)
-        { idx: [0, 1, 5, 4], col: colorDark },            // bottom (-y)
-        { idx: [4, 5, 6, 7], col: colorSide },            // front (+z)
-        { idx: [0, 1, 2, 3], col: colorDark },            // back (-z)
-        { idx: [1, 2, 6, 5], col: colorSide },            // right (+x)
-        { idx: [0, 3, 7, 4], col: colorDark },            // left (-x)
+        { idx: [3, 2, 6, 7], col: colorTop, lbl: label },
+        { idx: [0, 1, 5, 4], col: colorDark },
+        { idx: [4, 5, 6, 7], col: colorSide },
+        { idx: [0, 1, 2, 3], col: colorDark },
+        { idx: [1, 2, 6, 5], col: colorSide },
+        { idx: [0, 3, 7, 4], col: colorDark },
       ];
       return defs.map(d => {
         const pts = d.idx.map(i => rotPoint(v[i][0], v[i][1], v[i][2]));
@@ -181,7 +198,6 @@
       const w = canvas.width, h = canvas.height;
       ctx.clearRect(0, 0, w, h);
 
-      // Subtle radial backdrop
       const grad = ctx.createRadialGradient(w * 0.5, h * 0.48, 20, w * 0.5, h * 0.48, Math.max(w, h) * 0.55);
       grad.addColorStop(0, '#12223d');
       grad.addColorStop(1, '#080f1d');
@@ -189,24 +205,20 @@
       ctx.fillRect(0, 0, w, h);
 
       const scale = Math.min(w, h) / 290;
-      const cx = w * 0.5, cy = h * 0.52;
+      const cx = w * 0.5, cy = h * 0.5;
       const gap = ex * 38;
 
       let faces = [];
-      // Silicone straps (left & right along X)
       faces.push(...makeBoxFaces(-78, -gap * 1.4 - 14, 0, 74, 4, 34, '#334155', '#1e293b', '#0f172a'));
       faces.push(...makeBoxFaces(78, -gap * 1.4 - 14, 0, 74, 4, 34, '#334155', '#1e293b', '#0f172a'));
 
-      // Layer 4: Bottom Case + Optical Window
       const yBot = -gap * 1.35 - 12;
       faces.push(...makeBoxFaces(0, yBot, 0, 88, 8, 76, '#1e3a5f', '#172554', '#0f172a', 'Bottom Case + PC Lens'));
       faces.push(...makeBoxFaces(0, yBot - 4.5, 0, 26, 2, 26, '#38bdf8', '#0284c7', '#0369a1'));
 
-      // Layer 3: 600 mAh LiPo Battery
       const yBat = -gap * 0.45 - 2;
-      faces.push(...makeBoxFaces(0, yBat, 0, 62, 10, 50, '#f59e0b', '#d97706', '#92400e', '600 mAh LiPo (Foam-Isolated)'));
+      faces.push(...makeBoxFaces(0, yBat, 0, 62, 10, 50, '#f59e0b', '#d97706', '#92400e', '600 mAh LiPo'));
 
-      // Layer 2: Main PCB + ICs
       const yPcb = gap * 0.45 + 6;
       faces.push(...makeBoxFaces(0, yPcb, 0, 78, 4, 66, '#059669', '#047857', '#064e3b', 'Main Carrier PCB'));
       faces.push(...makeBoxFaces(-16, yPcb + 4, -8, 22, 4, 22, '#1e293b', '#0f172a', '#020617', 'nRF52840'));
@@ -214,12 +226,10 @@
       faces.push(...makeBoxFaces(-18, yPcb + 3.5, 18, 12, 3, 10, '#0284c7', '#0369a1', '#0c4a6e', 'MAX30102'));
       faces.push(...makeBoxFaces(2, yPcb + 3.5, 18, 10, 3, 10, '#0ea5e9', '#0284c7', '#0c4a6e', 'LIS3DH'));
 
-      // Layer 1: Top Cover + SOS Button
       const yTop = gap * 1.45 + 16;
       faces.push(...makeBoxFaces(0, yTop, 0, 88, 10, 76, '#1d4ed8', '#1e40af', '#172554', 'PETG Top Cover'));
       faces.push(...makeBoxFaces(32, yTop + 6, -20, 14, 5, 14, '#ef4444', '#b91c1c', '#7f1d1d', 'SOS'));
 
-      // Sort back-to-front
       faces.sort((a, b) => b.avgZ - a.avgZ);
 
       for (const f of faces) {
@@ -244,7 +254,6 @@
         }
       }
 
-      // Animated mode overlays (PPG / Haptic / LTE signal rings)
       const pulse = (t * 1.6) % 1;
       if (mode === 'normal') {
         const p = project(rotPoint(0, yBot - 8, 0), scale, cx, cy);

@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: pulselink360-vk26-iiti-ht-0378
+    env: python
+    plan: free
+    buildCommand: ""
+    startCommand: python backend/server.py --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/status

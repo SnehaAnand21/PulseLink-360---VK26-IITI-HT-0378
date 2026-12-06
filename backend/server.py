@@ -38,6 +38,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 DASHBOARD_HTML = ROOT_DIR / "dashboard" / "index.html"
 VIEWER_3D_HTML = ROOT_DIR / "dashboard" / "3d_prototype.html"
 SIMULATOR_HTML = ROOT_DIR / "dashboard" / "simulator.html"
+ENGINE_JS = ROOT_DIR / "dashboard" / "pulselink_engine.js"
 DEFAULT_DB_PATH = ROOT_DIR / "backend" / "pulselink.db"
 
 
@@ -356,7 +357,7 @@ def make_handler(store: PulseLinkStore):
                 self.wfile.write(data)
                 return
 
-            if path == "/3d":
+            if path in ("/3d", "/3d_prototype.html"):
                 if not VIEWER_3D_HTML.exists():
                     self.send_error(HTTPStatus.NOT_FOUND, "dashboard/3d_prototype.html missing")
                     return
@@ -368,13 +369,25 @@ def make_handler(store: PulseLinkStore):
                 self.wfile.write(data)
                 return
 
-            if path == "/simulator":
+            if path in ("/simulator", "/simulator.html"):
                 if not SIMULATOR_HTML.exists():
                     self.send_error(HTTPStatus.NOT_FOUND, "dashboard/simulator.html missing")
                     return
                 data = SIMULATOR_HTML.read_bytes()
                 self.send_response(HTTPStatus.OK)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+                return
+
+            if path == "/pulselink_engine.js":
+                if not ENGINE_JS.exists():
+                    self.send_error(HTTPStatus.NOT_FOUND, "dashboard/pulselink_engine.js missing")
+                    return
+                data = ENGINE_JS.read_bytes()
+                self.send_response(HTTPStatus.OK)
+                self.send_header("Content-Type", "application/javascript; charset=utf-8")
                 self.send_header("Content-Length", str(len(data)))
                 self.end_headers()
                 self.wfile.write(data)

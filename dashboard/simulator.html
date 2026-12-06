@@ -3,96 +3,106 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PulseLink 360 — Software Wearable Edge Twin [VK26-IITI-HT-0378]</title>
+  <title>PulseLink 360 — Wearable Edge Twin [VK26-IITI-HT-0378]</title>
+  <script src="pulselink_engine.js"></script>
   <style>
     :root {
-      --bg: #09101d; --card: #121c2f; --border: #243552; --text: #e6edf7; --muted: #8da2c0;
+      --bg: #080f1d; --card: #121c2f; --border: #243552; --text: #e6edf7; --muted: #8da2c0;
       --accent: #38bdf8; --ok: #10b981; --warn: #f59e0b; --danger: #ef4444;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px 18px 28px; }
+    .container { max-width: 1320px; margin: 0 auto; }
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
       padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 16px;
     }
-    h1 { margin: 0; font-size: 1.25rem; }
-    .sub { color: var(--muted); font-size: 0.84rem; margin-top: 3px; }
+    h1 { margin: 0; font-size: clamp(1.05rem, 2.4vw, 1.3rem); }
+    .sub { color: var(--muted); font-size: 0.82rem; margin-top: 3px; }
+    .nav-bar { display: flex; flex-wrap: wrap; gap: 8px; }
     .notice {
       padding: 10px 14px; border-radius: 10px; border: 1px solid var(--warn);
-      background: rgba(245, 158, 11, 0.12); color: #fde68a; font-size: 0.84rem; margin-bottom: 16px;
+      background: rgba(245, 158, 11, 0.12); color: #fde68a; font-size: 0.82rem; margin-bottom: 16px;
     }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 18px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-    .card h2 { margin: 0 0 12px; font-size: 0.92rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+    @media (max-width: 540px) { body { padding: 10px 12px 24px; } .btn { width: 100%; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; min-width: 0; }
+    .card h2 { margin: 0 0 12px; font-size: 0.88rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; }
     .btn {
-      display: inline-block; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
+      display: inline-flex; align-items: center; justify-content: center; min-height: 40px;
+      padding: 8px 13px; border-radius: 8px; border: 1px solid var(--border);
       background: #1e293b; color: var(--text); cursor: pointer; font-size: 0.82rem; font-weight: 600;
       text-decoration: none; margin: 4px 4px 4px 0;
     }
     .btn:hover { border-color: var(--accent); }
+    .btn.active { background: #0f3a5c; border-color: var(--accent); }
     .btn.ok { background: #047857; border-color: #10b981; }
     .btn.warn { background: #b45309; border-color: #f59e0b; }
     .btn.danger { background: #b91c1c; border-color: #ef4444; }
     .btn.primary { background: #0284c7; border-color: #38bdf8; }
-    .row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #1b2840; font-size: 0.86rem; }
+    .row { display: flex; justify-content: space-between; gap: 8px; padding: 7px 0; border-bottom: 1px solid #1b2840; font-size: 0.84rem; }
     .row span:first-child { color: var(--muted); }
     pre {
       background: #070d18; border: 1px solid var(--border); border-radius: 8px; padding: 10px;
-      font-size: 0.78rem; color: #a5f3fc; overflow-x: auto; max-height: 200px;
+      font-size: 0.78rem; color: #a5f3fc; overflow-x: auto; max-height: 210px;
     }
   </style>
 </head>
 <body>
-  <header>
-    <div>
-      <h1>PulseLink 360 — Wearable Edge Twin &amp; Escalation Tester</h1>
-      <div class="sub">VK26-IITI-HT-0378 • Streams live packets into the real backend &amp; Caregiver/ER Dashboard</div>
-    </div>
-    <div>
-      <a class="btn primary" href="/">Open Caregiver/ER Dashboard</a>
-      <a class="btn" href="/3d">Open 3D CAD View</a>
-    </div>
-  </header>
+  <div class="container">
+    <header>
+      <div>
+        <h1>PulseLink 360 — Wearable Edge Twin &amp; Escalation Tester</h1>
+        <div class="sub">VK26-IITI-HT-0378 • Responsive interactive wearable edge &amp; fail-safe tester</div>
+      </div>
+      <nav class="nav-bar">
+        <a class="btn" href="index.html">Live Dashboard</a>
+        <a class="btn active" href="simulator.html">Wearable Twin</a>
+        <a class="btn" href="3d_prototype.html">3D CAD View</a>
+      </nav>
+    </header>
 
-  <div class="notice">
-    <strong>SOFTWARE SIMULATION MODE:</strong> This page generates software-emulated sensor packets to verify the cloud escalation engine, 30s cancel window, offline queue, and ER handoff UI. Do not represent simulated runs as physical lab sensor trials.
-  </div>
-
-  <div class="grid">
-    <div class="card">
-      <h2>1. Edge Scenario Controls</h2>
-      <button class="btn ok" onclick="setScenario('NORMAL')">Normal Rest (HR 74, SpO₂ 98%)</button>
-      <button class="btn warn" onclick="setScenario('MOTION')">Motion Artifact (SQI 35 — Suppressed)</button>
-      <button class="btn danger" onclick="triggerCancelWindow('FALL_DETECTED')">Simulate Fall + 5s Stillness</button>
-      <button class="btn danger" onclick="triggerCancelWindow('ABNORMAL_HR')">Simulate Tachycardia (146 bpm)</button>
-      <button class="btn danger" onclick="triggerCancelWindow('LOW_SPO2')">Simulate Hypoxia (SpO₂ 86%)</button>
-      <button class="btn danger" onclick="triggerCancelWindow('MANUAL_SOS')">Press Physical SOS Button</button>
+    <div class="notice">
+      <strong>SOFTWARE SIMULATION MODE:</strong> Generates emulated sensor packets to test the 30s cancel window, SQI motion gating, offline store-and-forward queue, and 60s Caregiver → ER escalation.
     </div>
 
-    <div class="card">
-      <h2>2. Wearable Local State &amp; Cancel Window</h2>
-      <div class="row"><span>Device State</span><strong id="devState">NORMAL</strong></div>
-      <div class="row"><span>Cancel Countdown</span><strong id="cancelLeft">--</strong></div>
-      <div class="row"><span>Haptic + Buzzer</span><strong id="actuatorState">OFF</strong></div>
-      <div class="row"><span>Offline Queue Size</span><strong id="queueSize">0</strong></div>
-      <div style="margin-top:12px;">
-        <button class="btn ok" onclick="pressCancel()">Patient Cancel (Within 30s)</button>
-        <button class="btn warn" onclick="toggleOffline()">Toggle LTE Offline Mode</button>
+    <div class="grid">
+      <div class="card">
+        <h2>1. Edge Scenario Controls</h2>
+        <button class="btn ok" onclick="setScenario('NORMAL')">Normal Rest (HR 74, SpO₂ 98%)</button>
+        <button class="btn warn" onclick="setScenario('MOTION')">Motion Artifact (SQI 35 — Suppressed)</button>
+        <button class="btn danger" onclick="triggerCancelWindow('FALL_DETECTED')">Simulate Fall + 5s Stillness</button>
+        <button class="btn danger" onclick="triggerCancelWindow('ABNORMAL_HR')">Simulate Tachycardia (146 bpm)</button>
+        <button class="btn danger" onclick="triggerCancelWindow('LOW_SPO2')">Simulate Hypoxia (SpO₂ 86%)</button>
+        <button class="btn danger" onclick="triggerCancelWindow('MANUAL_SOS')">Press Physical SOS Button</button>
+      </div>
+
+      <div class="card">
+        <h2>2. Wearable State &amp; Cancel Window</h2>
+        <div class="row"><span>Device State</span><strong id="devState">NORMAL</strong></div>
+        <div class="row"><span>Cancel Countdown</span><strong id="cancelLeft">--</strong></div>
+        <div class="row"><span>Haptic + Buzzer</span><strong id="actuatorState">OFF</strong></div>
+        <div class="row"><span>Offline Queue Size</span><strong id="queueSize">0</strong></div>
+        <div style="margin-top:12px;">
+          <button class="btn ok" onclick="pressCancel()">Patient Cancel (Within 30s)</button>
+          <button class="btn warn" onclick="toggleOffline()">Toggle LTE Offline Mode</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>3. Live Packet Telemetry</h2>
+        <div class="row"><span>HR / SpO₂ / Temp</span><strong id="vitalsText">74 bpm / 98% / 36.7 °C</strong></div>
+        <div class="row"><span>Accel / SQI</span><strong id="motionText">1.00 g / SQI 94</strong></div>
+        <div class="row"><span>Battery / GNSS</span><strong id="powerText">89% / 13.0319, 80.1812</strong></div>
+        <div class="row"><span>Link Mode</span><strong id="linkMode">LTE_CAT1 (Online)</strong></div>
       </div>
     </div>
 
     <div class="card">
-      <h2>3. Live Packet State</h2>
-      <div class="row"><span>HR / SpO₂ / Temp</span><strong id="vitalsText">74 bpm / 98% / 36.7 °C</strong></div>
-      <div class="row"><span>Accel / SQI</span><strong id="motionText">1.00 g / SQI 94</strong></div>
-      <div class="row"><span>Battery / GNSS</span><strong id="powerText">89% / 13.0319, 80.1812</strong></div>
-      <div class="row"><span>Link Mode</span><strong id="linkMode">LTE_CAT1 (Online)</strong></div>
+      <h2>Live Telemetry / Escalation Log</h2>
+      <pre id="logBox"></pre>
     </div>
-  </div>
-
-  <div class="card">
-    <h2>Live Telemetry / Escalation Log</h2>
-    <pre id="logBox"></pre>
   </div>
 
   <script>
@@ -153,18 +163,10 @@
 
     function currentVitals() {
       const jitter = Math.sin(tickCount * 0.6);
-      if (scenario === 'MOTION') {
-        return { hr: 88 + jitter * 4, spo2: 89, temp: 36.6, g: 1.85, sqi: 35 };
-      }
-      if (activeTrigger === 'ABNORMAL_HR') {
-        return { hr: 146 + jitter * 2, spo2: 95, temp: 37.1, g: 1.01, sqi: 92 };
-      }
-      if (activeTrigger === 'LOW_SPO2') {
-        return { hr: 102 + jitter * 2, spo2: 86, temp: 36.9, g: 1.00, sqi: 91 };
-      }
-      if (activeTrigger === 'FALL_DETECTED') {
-        return { hr: 118 + jitter * 3, spo2: 94, temp: 36.8, g: 1.02, sqi: 89 };
-      }
+      if (scenario === 'MOTION') return { hr: 88 + jitter * 4, spo2: 89, temp: 36.6, g: 1.85, sqi: 35 };
+      if (activeTrigger === 'ABNORMAL_HR') return { hr: 146 + jitter * 2, spo2: 95, temp: 37.1, g: 1.01, sqi: 92 };
+      if (activeTrigger === 'LOW_SPO2') return { hr: 102 + jitter * 2, spo2: 86, temp: 36.9, g: 1.00, sqi: 91 };
+      if (activeTrigger === 'FALL_DETECTED') return { hr: 118 + jitter * 3, spo2: 94, temp: 36.8, g: 1.02, sqi: 89 };
       return { hr: 74 + jitter * 2, spo2: 98, temp: 36.7, g: 1.00, sqi: 94 };
     }
 
@@ -176,11 +178,7 @@
         }
         return;
       }
-      await fetch('/api/v1/telemetry', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(pkt)
-      });
+      await PulseLinkEngine.postTelemetry(pkt);
     }
 
     function renderUi() {
