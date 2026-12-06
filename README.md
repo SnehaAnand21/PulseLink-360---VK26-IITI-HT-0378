@@ -2,7 +2,7 @@
 
 **Theme:** Health Tech (*Emergency Response & Remote Monitoring*) — Vishwakarma Awards 2026–27 (Mentor Institute: IIT Indore)  
 **Team:** Gopika S, Sneha A — Easwari Engineering College | **Mentor:** Sudha S K  
-**Stage 3 Deadline:** **13 December 2026, 11:59 PM**
+**Stage 3**
 
 ---
 
