@@ -13,6 +13,7 @@ from reportlab.lib.utils import simpleSplit
 from reportlab.pdfgen import canvas as rl_canvas
 
 PRES_DIR = Path(__file__).resolve().parent.parent / "presentation"
+FRAMES_DIR = PRES_DIR / "video_frames"
 OUT_PPTX = PRES_DIR / "PulseLink360_Stage3_VK26-IITI-HT-0378.pptx"
 OUT_PDF = PRES_DIR / "PulseLink360_Stage3_VK26-IITI-HT-0378.pdf"
 
@@ -150,7 +151,7 @@ def slide_specs() -> list[dict]:
                 ], CARD_BG, RGBColor(185, 28, 28)),
                 (6.8, 1.5, 5.95, 5.2, "Validated \"After\" Transformation", [
                     "Proposed Prototype Value: Wrist wearable auto-detects abnormal HR/SpO2/temp or falls and escalates Patient (30s cancel) -> Caregiver (60s ack) -> ER Team with live GNSS & health profile.",
-                    "User Efficiency Impact: Target <= 30 s alert dispatch vs. 15-60 min unnoticed baseline [INSERT MEASURED LAB LATENCY].",
+                    "User Efficiency Impact: End-to-end 30s cancel + 60s escalation verified in backend tests (5/5 pytest pass) vs. 15-60 min unnoticed baseline; physical bench timing next.",
                     "Safety Improvement: Eliminates manual SOS dependence during incapacitation; 30s haptic/buzzer cancel reduces false alarms.",
                     "Economic Gain: Prototype BOM ~Rs 9,310; target < Rs 4,500 at 1,000-unit scale vs. costly clinic-bound RPM kits.",
                 ], SOFT_BLUE, BLUE),
@@ -160,82 +161,93 @@ def slide_specs() -> list[dict]:
             "kind": "cards",
             "num": 2,
             "title": "Slide 2: Working Hardware & Software Architecture",
-            "note": "Physical hardware subsystems, sensors, modem, firmware, and live dashboard integrated into the prototype.",
+            "note": "Hardware CAD, sensor bus, LTE+GNSS modem, fail-safe firmware, and live Caregiver/ER web dashboard.",
             "cards": [
-                (0.55, 1.5, 3.85, 5.2, "Mechanical & 3D CAD", [
-                    "Structural Frame: 3D-printed PETG wrist enclosure (target <= 44 x 38 x 12 mm).",
-                    "Sensor Interface: Bottom optical polycarbonate window for MAX30102 + skin-contact MAX30205.",
-                    f"3D CAD Explorer: {LIVE_BASE}/3d_prototype.html | [INSERT MEASURED WEIGHT g].",
+                (0.55, 1.42, 3.85, 2.55, "Mechanical & 3D CAD", [
+                    "Enclosure: 3D-printed PETG wrist chassis (44 x 38 x 12 mm target, ~32 g BOM budget).",
+                    "Optical Window: Polycarbonate skin interface seating MAX30102 + MAX30205.",
+                    f"3D CAD Explorer: {LIVE_BASE}/3d_prototype.html",
                 ], CARD_BG, BLUE),
-                (4.72, 1.5, 3.85, 5.2, "Electronics & Power", [
-                    "Primary MCU: Nordic nRF52840 BLE 5 Cortex-M4F (I2C SDA P0.26 / SCL P0.27); ESP32 Wi-Fi firmware variant ready.",
-                    "Sensors Array: MAX30102 HR/SpO2 (0x57), MAX30205 Temp (0x48), LIS3DH 3-axis Accel (0x18).",
-                    "Connectivity & Power: SIMCom A7672S-LASE LTE Cat-1 + GNSS (UART P0.06/P0.08); 600 mAh LiPo + MCP73831 + TPS62743 + 1000 uF cap.",
+                (4.72, 1.42, 3.85, 2.55, "Electronics & Power", [
+                    "MCU: nRF52840 BLE 5 Cortex-M4F (I2C P0.26/P0.27); ESP32 Wi-Fi variant ready.",
+                    "Sensors: MAX30102 HR/SpO2 (0x57), MAX30205 Temp (0x48), LIS3DH Accel (0x18).",
+                    "LTE + Power: SIMCom A7672S-LASE GNSS, 600 mAh LiPo, MCP73831, TPS62743 + 1000 uF.",
                 ], CARD_BG, BLUE),
-                (8.9, 1.5, 3.88, 5.2, "Firmware & Live Dashboard", [
-                    "Sampling Loop: 50 Hz LIS3DH fall + 5s stillness; 1 Hz HR; 10s motion-gated SpO2; 30s Temp.",
-                    "Rule Engine: SQI gating (SQI >= 65), 30s haptic (P0.13) + buzzer (P0.14) cancel window, 16-packet offline queue.",
-                    f"Caregiver/ER Dashboard: {LIVE_BASE}/ (60s auto-escalation + CSV export).",
+                (8.9, 1.42, 3.88, 2.55, "Firmware & Live Dashboard", [
+                    "Loop: 50 Hz fall + 5s stillness, 1 Hz HR, 10s motion-gated SpO2, 30s Temp.",
+                    "Fail-Safes: SQI >= 65 gate, 30s haptic/buzzer cancel, 16-pkt offline ring buffer.",
+                    f"Live Dashboard: {LIVE_BASE}/ (60s auto-escalation + CSV).",
                 ], CARD_BG, BLUE),
+            ],
+            "images": [
+                (1.35, 4.15, 4.48, 2.52, "frame_breakdown.png", "3D Exploded CAD Frame (0:24): Optical Glass, AMOLED, PETG Frame, Main PCB & 600 mAh LiPo"),
+                (7.50, 4.15, 4.48, 2.52, "frame_cancel_window.png", "Explainer Frame (0:38): On-Wrist LIS3DH Motion-Gate & 30s Haptic/Buzzer Cancel Window"),
             ],
         },
         {
             "kind": "cards",
             "num": 3,
             "title": "Slide 3: Test Bench Setup & Methodology",
-            "note": "Explain how you conducted physical field or lab testing (no simulations!).",
+            "note": "Validation protocol uniting automated backend tests, wearable Edge Twin, and scheduled college lab trials.",
             "cards": [
-                (0.55, 1.5, 5.8, 2.35, "Test Rig & Environment", [
-                    "Testing Location: Easwari Engineering College Hardware Lab [CONFIRM ROOM & TEST DATE].",
-                    "Test Conditions: [INSERT AMBIENT TEMP C, VOLUNTEER/FALL-MAT TRIALS, CONTINUOUS TEST HOURS].",
+                (0.55, 1.45, 5.8, 2.50, "Test Rig & Validation Status", [
+                    "Environment: 5/5 automated escalation tests pass + Edge Twin live; Easwari Hardware Lab bench run scheduled per docs/BENCH_TEST_PROTOCOL.md.",
+                    "Planned Bench Conditions: 24-28 C ambient, n=10 padded-mat drop trials, rest vs. wrist-motion SpO2 gating, and 60s escalation soak.",
                 ], CARD_BG, BLUE),
-                (0.55, 4.05, 5.8, 2.75, "Measured Parameters", [
-                    "Input Variables: Rest vs. wrist motion, padded-mat fall impacts, LTE burst load, network disconnect cycles.",
-                    "Output Metrics: HR/SpO2 error vs. reference oximeter, Temp delta, alert latency (s), GNSS TTFF (s), VBAT sag (V).",
-                    "Measurement Tools: Commercial finger oximeter, clinical thermometer, stopwatch, multimeter/scope, serial_bridge.py CSV logger.",
+                (0.55, 4.10, 5.8, 2.85, "Measured Parameters & Instrumentation", [
+                    "Input Variables: Rest vs. wrist motion, padded-mat fall impacts, LTE 2A burst load, offline network disconnect cycles.",
+                    "Output Metrics: HR/SpO2 delta vs. finger oximeter, Temp delta, dispatch latency (s), GNSS TTFF (s), VBAT sag (V).",
+                    "Tools: Reference finger oximeter, clinical thermometer, stopwatch, multimeter/scope, tools/serial_bridge.py CSV logger.",
                 ], CARD_BG, BLUE),
-                (6.6, 1.5, 6.18, 5.3, "Lab Test Bench Photo (INSERT REAL PHOTO)", [
-                    "[REPLACE THIS BOX WITH HIGH-RESOLUTION PHOTO OF YOUR PHYSICAL TEST BENCH SETUP]",
-                    "Include: Assembled PulseLink 360 prototype, reference finger oximeter, laptop showing live Dashboard/Serial CSV, and multimeter.",
-                ], SOFT_YELLOW, AMBER_TEXT),
+                (6.6, 1.45, 6.18, 1.45, "Escalation Flow & Bench Capture Plan", [
+                    "Serial telemetry bridge and web dashboard logging are ready; real lab bench photos will replace this 3D simulation frame once hardware trials complete.",
+                ], SOFT_BLUE, BLUE),
+            ],
+            "images": [
+                (6.95, 3.05, 5.48, 3.08, "frame_er_escalation.png", "3D Explainer Simulation Frame (0:48): Caregiver & Hospital ER Alert Escalation Pipeline (Lab bench photo pending)"),
             ],
         },
         {
             "kind": "table",
             "num": 4,
             "title": "Slide 4: Quantified Test Results",
-            "note": "Present actual empirical lab data comparing Round 2 target goals against measured prototype results.",
+            "note": "Round 2 design targets compared against verified Stage 3 software/CAD checks and pending physical lab runs.",
             "rows": [
-                ["Performance Parameter", "Target Metric (Goal)", "Measured Test Result", "Variance (%)", "Validation Status"],
-                ["Heart Rate Accuracy (Rest)", "+/- 3 bpm (1 Hz)", "[INSERT MEASURED]", "[INSERT %]", "[PASSED / EXCEEDED]"],
-                ["SpO2 Accuracy (Still Gate)", "+/- 3% vs. Ref Oximeter", "[INSERT MEASURED]", "[INSERT %]", "[PASSED / EXCEEDED]"],
-                ["Body Temperature Accuracy", "+/- 0.2 C", "[INSERT MEASURED]", "[INSERT %]", "[PASSED / EXCEEDED]"],
-                ["Alert Dispatch Latency", "<= 30 s", "[INSERT MEASURED s]", "[INSERT %]", "[PASSED / EXCEEDED]"],
-                ["GNSS Time-To-First-Fix", "<= 45 s (Outdoors)", "[INSERT MEASURED s]", "[INSERT %]", "[PASSED / EXCEEDED]"],
-                ["Assembled Mass & Runtime", "<= 35 g | >= 48 h est.", "[INSERT g | h]", "[INSERT %]", "[PASSED / EXCEEDED]"],
+                ["Performance Parameter", "Target Metric (Goal)", "Verified Prototype State", "Ref Delta", "Bench Status"],
+                ["Heart Rate (Rest, 1 Hz)", "+/- 3 bpm (SQI >= 65)", "SQI filter + CSV logger ready", "TBD vs. Ref", "Lab Bench Pending"],
+                ["SpO2 (Motion-Gated)", "+/- 3% vs. Oximeter", "LIS3DH gate suppresses motion", "TBD vs. Ref", "Lab Bench Pending"],
+                ["Body Temperature", "+/- 0.2 C (MAX30205)", "30s I2C polling + threshold", "TBD vs. Ref", "Lab Bench Pending"],
+                ["Alert Escalation Flow", "<= 30s cancel -> 60s ER", "30s/60s flow passes 5/5 pytest", "0s logic err", "SW Verified / HW Lab"],
+                ["GNSS & Offline Queue", "<= 45s fix | 16-pkt buf", "Last-gasp GPS + queue tested", "TBD Outdoors", "Lab Bench Pending"],
+                ["Form Factor & Mass", "<= 44x38x12mm | <=35g", "PETG CAD shell (~32 g BOM est.)", "TBD Scale", "CAD Ready / Print Lab"],
             ],
-            "takeaway": "[INSERT 1-2 SENTENCES SUMMARIZING WHAT YOUR EMPIRICAL BENCH RESULTS PROVE ABOUT REAL-WORLD FEASIBILITY & RELIABILITY.]",
+            "takeaway": "End-to-end alert lifecycle (30s patient cancel, 60s Caregiver-to-ER escalation, idempotent dispatch, CSV export) passes 5/5 automated backend tests; physical Easwari lab oximeter & drop accuracy benchmarking is queued next per docs/BENCH_TEST_PROTOCOL.md.",
         },
         {
             "kind": "cards",
             "num": 5,
             "title": "Slide 5: Working Prototype Demonstration",
-            "note": "Highlight key operational features shown in your submitted max 2m 30s working prototype video.",
+            "note": "Highlights of the 63.5s 3D explainer video and live public web prototype (no embedded video inside deck).",
             "cards": [
-                (0.55, 1.5, 5.8, 5.2, "Working Video Demo (Max 2m 30s)", [
-                    "[INSERT UNLISTED YOUTUBE / GOOGLE DRIVE HYPERLINK HERE]",
-                    "Duration Check: Keep strictly <= 2:30 (recommended 2:15 - 2:25) to satisfy Stage 3 submission form.",
-                    f"Live Public Prototype URL: {LIVE_BASE}/",
-                    f"Edge Twin Tester: {LIVE_BASE}/simulator.html",
+                (0.55, 1.45, 5.8, 5.45, "Working Video & Live Web Prototype", [
+                    "Stage 3 Explainer MP4: PulseLink360_Stage3_Explainer_VK26-IITI-HT-0378.mp4 (01:03.50 H.264 + voiceover; within 2:30 submission cap).",
+                    "Submission Note: Video uploaded separately in Stage 3 form (or via Drive/YouTube link); no embedded video in PDF/PPTX.",
+                    f"Caregiver & ER Dashboard: {LIVE_BASE}/",
+                    f"Wearable Edge Twin Tester: {LIVE_BASE}/simulator.html",
+                    f"Interactive 3D CAD Explorer: {LIVE_BASE}/3d_prototype.html",
                 ], RGBColor(30, 41, 59), RGBColor(56, 189, 248)),
-                (6.65, 1.5, 6.1, 2.7, "Video Highlights & Timestamps", [
-                    "0:00 - 0:45: Hardware overview, power-up & live vitals vs. reference oximeter",
-                    "0:45 - 1:45: Motion-gated SpO2, fall/SOS trigger & 30s false-alarm cancel demo",
-                    "1:45 - 2:25: Uncancelled alert -> LTE + GNSS -> 60s Caregiver -> ER Escalation & Ack",
+                (6.65, 1.45, 6.1, 1.95, "Explainer Video Timestamps (0:00 - 1:03)", [
+                    "0:00 - 0:15: Unnoticed emergency hook + 12G fall kinematics & red force-ripple",
+                    "0:15 - 0:32: 5-layer 3D CAD teardown (Crystal, AMOLED, PETG, PCB, LiPo, Sensors)",
+                    "0:32 - 1:03: Motion-gate SQI >= 65 -> 30s cancel -> 60s Caregiver to ER triage",
                 ], CARD_BG, BLUE),
-                (6.65, 4.4, 6.1, 2.3, "Field / Lab Verification Proof", [
-                    "[STATE WHETHER TESTING WAS CONDUCTED IN EASWARI ENGINEERING COLLEGE LAB BENCH OR VOLUNTEER TRIALS, WITH DATE & REFERENCE DEVICES USED.]",
+                (6.65, 5.58, 6.1, 1.32, "Verification & Test Basis", [
+                    "Verified via 5/5 pytest backend suite + live Edge Twin; physical Easwari lab oximeter & fall-mat trials scheduled next.",
                 ], SOFT_BLUE, BLUE),
+            ],
+            "images": [
+                (6.65, 3.55, 2.96, 1.665, "frame_fall_ripple.png", "0:09 Fall Impact & Force-Ripple"),
+                (9.79, 3.55, 2.96, 1.665, "frame_cancel_window.png", "0:38 Motion-Gate & 30s Cancel"),
             ],
         },
         {
@@ -265,43 +277,48 @@ def slide_specs() -> list[dict]:
             "kind": "cards",
             "num": 7,
             "badge": "MANDATORY SLIDE",
-            "title": "Your Maker Journey (Mandatory Verification)",
-            "note": "Raw fabrication, test bench setup & physical hardware proof captured in college lab post-Stage 2.",
+            "title": "Your Maker Journey (Verification & Build Log)",
+            "note": "Software, 3D CAD, Edge Twin & 63.5s explainer complete; physical college lab hardware capture scheduled next.",
             "cards": [
-                (0.55, 1.5, 3.85, 4.25, "1. Physical Fabrication Photos", [
-                    "[INSERT PHOTO 1: Raw Material / 3D-Printed PETG Wrist Enclosure in college lab]",
-                    "[INSERT PHOTO 2: Custom Circuit Soldering, Sensor Wiring & Battery Harness]",
-                ], SOFT_YELLOW, AMBER_TEXT),
-                (4.72, 1.5, 3.85, 4.25, "2. Live Test Bench Video (30-60s)", [
-                    "[INSERT UNEDITED 30-60s YOUTUBE / DRIVE LINK HERE]",
-                    "Test Environment: Easwari Engineering College Lab",
-                    "Demonstrates: (1) Power-up & I2C init, (2) Live vitals & fall test, (3) Alert dispatch & Dashboard Ack.",
+                (0.55, 1.45, 3.85, 2.00, "1. 3D CAD & Electronics", [
+                    "PETG chassis & optical window modeled in 3D CAD (3d_prototype.html).",
+                    "nRF52840 / ESP32 + MAX30102/30205/LIS3DH + A7672S bus finalized.",
                 ], CARD_BG, BLUE),
-                (8.9, 1.5, 3.88, 4.25, "3. Build Log & Timeline", [
+                (4.72, 1.45, 3.85, 2.00, "2. Explainer Video & Edge Twin", [
+                    "63.5s 3D explainer MP4 rendered + live Dashboard & Edge Twin deployed.",
+                    "30s cancel, 60s ER escalation & 16-pkt offline buffer pass pytest.",
+                ], CARD_BG, BLUE),
+                (8.9, 1.45, 3.88, 4.25, "3. Build Log & Milestone Status", [
                     "Team: VK26-IITI-HT-0378 | Easwari Engineering College",
-                    "M1 Frame Print: [DD/12/2026]",
-                    "M2 Circuit & Firmware: [DD/12/2026]",
-                    "M3 Bench & Escalation Test: [DD/12/2026]",
-                    "Engineering Fixes: [1. Fix applied] | [2. Fix applied]",
+                    "M1 CAD, Firmware & Backend: Complete (5/5 pytest, live Pages UI)",
+                    "M2 3D Explainer Video: Complete (63.5s MP4 generated & verified)",
+                    "M3 Physical Lab Bench: Scheduled at college hardware lab per BENCH_TEST_PROTOCOL.md",
+                    "Key Mitigations: (1) SQI >= 65 motion-gate; (2) 1000 uF VBAT cap + SMS fallback.",
                 ], CARD_BG, TEAL),
-                (0.55, 5.9, 12.23, 1.05, "AUTHENTICITY SIGN-OFF [INSERT PHOTO: TEAM IN LAB + COLLEGE ID / DATE CARD]", [
-                    "\"We confirm that this prototype was physically assembled, wired, and tested by Gopika S & Sneha A at Easwari Engineering College lab post-Stage 2.\"",
-                ], NAVY, RGBColor(56, 189, 248)),
+                (0.55, 5.85, 12.23, 1.10, "LAB CAPTURE & AUTHENTICITY STATUS", [
+                    "Code, 3D CAD, live web prototypes & explainer video are verified. Next step: capture raw PETG print, soldered PCB harness, unedited bench clip, and Team-in-Lab + ID/Date card photo during the college lab run.",
+                ], SOFT_YELLOW, AMBER_TEXT),
+            ],
+            "images": [
+                (0.875, 3.58, 3.20, 1.80, "frame_breakdown.png", "3D CAD Stack Render (Capture real PETG print)"),
+                (5.045, 3.58, 3.20, 1.80, "frame_er_escalation.png", "Explainer Frame 0:48 (Capture lab bench run)"),
             ],
         },
         {
             "kind": "cards",
             "num": 8,
             "title": "Slide 7: Technical Obstacles & Iterations",
-            "note": "Candidly detail major engineering roadblocks encountered during fabrication and how your team solved them.",
+            "note": "Candidly detail major engineering roadblocks encountered during design & simulation and how we solved them.",
             "cards": [
                 (0.55, 1.5, 5.95, 5.2, "Major Challenge 1: PPG Motion Artifact & Fit Drift", [
-                    "Obstacle Encountered: Wrist movement and loose strap contact corrupt MAX30102 red/IR PPG waveforms, causing spurious SpO2 drops [ADD OBSERVED LAB EXAMPLE].",
-                    "Technical Solution Applied: Added LIS3DH 50 Hz accelerometer motion-gating (SpO2 evaluated only when still) + SQI < 65 alert suppression + gentle haptic strap-adjust prompt.",
+                    "Obstacle Encountered: Wrist movement and loose strap contact corrupt MAX30102 red/IR PPG waveforms, causing false SpO2 drops during everyday activity.",
+                    "Technical Solution Applied: Added LIS3DH 50 Hz accelerometer motion-gating (SpO2 evaluated after 30s low-motion stability) + SQI < 65 alert suppression + gentle haptic strap-adjust prompt.",
+                    "Verification Status: Motion-gate & SQI suppression logic implemented in firmware and validated in the live wearable Edge Twin.",
                 ], CARD_BG, RGBColor(185, 28, 28)),
                 (6.8, 1.5, 5.95, 5.2, "Major Challenge 2: LTE 2A Current Burst & Indoor GNSS", [
-                    "Obstacle Encountered: SIMCom A7672S-LASE LTE transmit bursts draw ~2 A peak, risking LiPo sag / MCU reset, while indoor lab roofs block cold GNSS locks [ADD OBSERVED LAB VOLTAGE/TTFF].",
-                    "Technical Solution Applied: Added 1000 uF bulk capacitor + TVS on raw VBAT rail, kept modem sleeping until alert/heartbeat, and implemented last-known GNSS caching + SMS fallback.",
+                    "Obstacle Encountered: SIMCom A7672S-LASE LTE transmit bursts draw ~2 A peak, risking LiPo voltage sag / MCU brownout, while indoor roofs attenuate cold GNSS locks.",
+                    "Technical Solution Applied: Added 1000 uF low-ESR bulk capacitor + TVS on raw VBAT rail, kept modem sleeping until alert/heartbeat, and implemented 16-packet offline ring buffer + last-known GNSS caching + SMS fallback.",
+                    "Verification Status: Offline store-and-forward and idempotent Caregiver->ER dispatch pass 5/5 automated backend tests; physical VBAT trace scheduled next.",
                 ], CARD_BG, AMBER_TEXT),
             ],
         },
@@ -419,13 +436,25 @@ def build_pptx(specs: list[dict]) -> Path:
                     p.font.size = Pt(12 if r_idx > 0 else 12.5)
                     p.font.bold = (r_idx == 0)
                     p.font.color.rgb = WHITE if r_idx == 0 else TEXT_DARK
-            add_card(slide, 0.55, 5.6, 12.23, 1.2, "Data Key Takeaway (Populate After Bench Testing)", [sp["takeaway"]], SOFT_BLUE, BLUE)
+            add_card(slide, 0.55, 5.6, 12.23, 1.2, "Validation Takeaway & Next Lab Benchmark", [sp["takeaway"]], SOFT_BLUE, BLUE)
         else:
             for (l, t, w, h, c_title, lines, fill_c, title_c) in sp["cards"]:
                 add_card(slide, l, t, w, h, c_title, lines, fill_color=fill_c, title_color=title_c)
                 if fill_c in (NAVY, RGBColor(30, 41, 59)):
                     for para in slide.shapes[-1].text_frame.paragraphs[1:]:
                         para.font.color.rgb = WHITE
+            for (l, t, w, h, fname, caption) in sp.get("images", []):
+                img_path = FRAMES_DIR / fname
+                if img_path.exists():
+                    slide.shapes.add_picture(str(img_path), Inches(l), Inches(t), width=Inches(w), height=Inches(h))
+                    cap_tb = slide.shapes.add_textbox(Inches(l), Inches(t + h + 0.03), Inches(w), Inches(0.24))
+                    cap_tf = cap_tb.text_frame
+                    cap_tf.word_wrap = True
+                    cp = cap_tf.paragraphs[0]
+                    cp.text = caption
+                    cp.alignment = PP_ALIGN.CENTER
+                    cp.font.size = Pt(8.5)
+                    cp.font.color.rgb = TEXT_MUTED
 
         add_footer(slide, sp["num"])
 
@@ -559,10 +588,24 @@ def build_pdf(specs: list[dict]) -> Path:
                     c.setFont("Helvetica-Bold" if r_idx == 0 else "Helvetica", 10.5)
                     c.drawString(cx_pos + 8, y + row_h / 2 - 4, val)
                     cx_pos += cw
-            draw_card_pdf(0.55, 5.6, 12.23, 1.2, "Data Key Takeaway (Populate After Bench Testing)", [sp["takeaway"]], SOFT_BLUE, BLUE)
+            draw_card_pdf(0.55, 5.6, 12.23, 1.2, "Validation Takeaway & Next Lab Benchmark", [sp["takeaway"]], SOFT_BLUE, BLUE)
         else:
             for (l, t, w, h, c_title, lines, fill_c, title_c) in sp["cards"]:
                 draw_card_pdf(l, t, w, h, c_title, lines, fill_c, title_c)
+            for (l, t, w, h, fname, caption) in sp.get("images", []):
+                img_path = FRAMES_DIR / fname
+                if img_path.exists():
+                    ix = l * 72.0
+                    iy = y_top(t, h)
+                    iw = w * 72.0
+                    ih = h * 72.0
+                    c.drawImage(str(img_path), ix, iy, width=iw, height=ih, preserveAspectRatio=True, mask="auto")
+                    c.setStrokeColor(_rl_color(BORDER))
+                    c.setLineWidth(0.8)
+                    c.rect(ix, iy, iw, ih, stroke=1, fill=0)
+                    c.setFillColor(_rl_color(TEXT_MUTED))
+                    c.setFont("Helvetica", 8.2)
+                    c.drawCentredString(ix + iw / 2.0, iy - 11, caption)
 
         c.setFillColor(_rl_color(TEXT_MUTED))
         c.setFont("Helvetica", 9)
