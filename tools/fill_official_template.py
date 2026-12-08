@@ -50,7 +50,7 @@ def populate_official_template() -> Path:
 
     # --- Slide 1 (Cover) ---
     s1 = prs.slides[0]
-    set_shape_text_preserve_style(s1.shapes[7], "VK26-IITI-HT-0378 • Health Tech (IIT Indore Track)")
+    set_shape_text_preserve_style(s1.shapes[7], "VK26-IITI-HT-0378 • Health Tech")
     set_shape_text_preserve_style(
         s1.shapes[9],
         "PulseLink 360: Wearable Emergency Response & Remote Patient Monitoring\n"
@@ -169,7 +169,7 @@ def populate_official_template() -> Path:
     set_shape_text_preserve_style(
         s6.shapes[10],
         "[INSERT ACCESSIBLE YOUTUBE OR GOOGLE DRIVE VIDEO LINK HERE — REPLACE LEFT PHOTO WITH REAL PROTOTYPE FRAME]\n"
-        f"Repo: {REPO_URL} | Live UI: {LIVE_URL}",
+        f"Live UI: {LIVE_URL}",
     )
     set_shape_text_preserve_style(
         s6.shapes[14],
@@ -247,7 +247,7 @@ def populate_official_template() -> Path:
     s10 = prs.slides[9]
     set_shape_text_preserve_style(
         s10.shapes[10],
-        "Pocket-sized sealed wrist wearable running standalone LTE Cat-1 + GNSS + BLE gateway, paired with live Caregiver & Hospital ER Dashboard demonstrated live at IIT Indore Finale.",
+        "Pocket-sized sealed wrist wearable running standalone LTE Cat-1 + GNSS + BLE gateway, paired with live Caregiver & Hospital ER Dashboard demonstrated live at Grand Finale.",
     )
     set_shape_text_preserve_style(s10.shapes[13], "Consolidate breadboard/perfboard wiring into a custom 2-4 layer KiCad PCB with SMD components & clean DRC.")
     set_shape_text_preserve_style(s10.shapes[16], "Transition from PETG shell to sealed ASA enclosure with silicone gasket targeting IP67 splash protection.")
@@ -283,7 +283,7 @@ def populate_official_template() -> Path:
         s12.shapes[6],
         "IMPORTANT: Delete this slide before final PDF export once you replace template sample images on Slides 3, 5 & Maker Journey with your own real lab photos.",
     )
-    set_shape_text_preserve_style(s12.shapes[7], f"Project GitHub Repo: {REPO_URL}")
+    set_shape_text_preserve_style(s12.shapes[7], "Stage 3 Submission • Health Tech")
     set_shape_text_preserve_style(s12.shapes[9], f"Live Prototype Dashboard: {LIVE_URL}")
     set_shape_text_preserve_style(s12.shapes[10], "Team VK26-IITI-HT-0378 • Easwari Engineering College")
 

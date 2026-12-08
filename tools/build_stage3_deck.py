@@ -133,7 +133,7 @@ def slide_specs() -> list[dict]:
                 "Empirical Field/Lab Testing Data, Hardware Verification & Working Demo Proof"
             ),
             "cards": [
-                ("TEAM ID & TRACK", ["VK26-IITI-HT-0378 • Health Tech", "Mentor Institute: IIT Indore", f"Repo: {REPO_URL}"]),
+                ("TEAM ID & TRACK", ["VK26-IITI-HT-0378 • Health Tech", "Stage 3: Functional Prototype & Test Results"]),
                 ("TEAM & LIVE PROTOTYPE", ["Gopika S, Sneha A | Mentor: Sudha S K", "Easwari Engineering College", f"Live UI: {LIVE_BASE}/"]),
             ],
         },
@@ -324,7 +324,7 @@ def slide_specs() -> list[dict]:
                     "Volunteer false-alarm tuning & live Grand Finale stage rehearsal.",
                 ], CARD_BG, BLUE),
                 (0.55, 4.95, 12.23, 1.75, "Finale Target Deliverables", [
-                    "Pocket-sized sealed wrist wearable running standalone LTE Cat-1 + GNSS + BLE gateway, paired with live Caregiver & Hospital ER Dashboard demonstrated end-to-end on stage at IIT Indore Finale.",
+                    "Pocket-sized sealed wrist wearable running standalone LTE Cat-1 + GNSS + BLE gateway, paired with live Caregiver & Hospital ER Dashboard demonstrated end-to-end on stage at Grand Finale.",
                 ], SOFT_BLUE, BLUE),
             ],
         },

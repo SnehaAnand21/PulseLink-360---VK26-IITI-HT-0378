@@ -8,7 +8,7 @@ Generated PowerPoint: `presentation/PulseLink360_Stage3_VK26-IITI-HT-0378.pptx`
 ## Cover Slide
 - **Badge:** `VISHWAKARMA AWARDS 2026 | STAGE 3 SUBMISSION`
 - **Title:** `PulseLink 360: Functional Prototype & Test Results`
-- **Subtitle:** `Wearable Emergency Response & Remote Patient Monitoring Platform • Health Tech (IIT Indore Track)`
+- **Subtitle:** `Wearable Emergency Response & Remote Patient Monitoring Platform • Health Tech`
 - **Team ID & Track:** `VK26-IITI-HT-0378 • Health Tech`
 - **Team & Institute:** `Gopika S, Sneha A • Easwari Engineering College • Mentor: Sudha S K`
 
