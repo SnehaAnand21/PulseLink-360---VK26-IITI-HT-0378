@@ -1,0 +1,17 @@
+{
+  "title": "PulseLink 360",
+  "subtitle": "VK26-IITI-HT-0378 • Exploded View",
+  "template": "template.html",
+  "labels": [
+    ["Top PETG Shell", "44x38x12 mm · SOS btn"],
+    ["Alert Actuators", "Haptic + Buzzer 30s"],
+    ["nRF52840 + LTE", "BLE 5 · A7672S + GNSS"],
+    ["Sensor Array", "HR·SpO2·Temp·50Hz"],
+    ["600 mAh LiPo", "MCP73831 · >= 48h goal"],
+    ["PC Lens + Strap", "IP67 target · <= 35 g"]
+  ],
+  "time": "76 BPM",
+  "date": "SpO2 98% • 36.7°C",
+  "accent": "#38BDF8",
+  "hold": 12.67
+}

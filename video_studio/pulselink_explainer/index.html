@@ -1,0 +1,97 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>PulseLink 360 — 3D Stage 3 Explainer</title>
+<style>
+  @font-face { font-family: 'Cap'; src: url('node_modules/@fontsource/montserrat/files/montserrat-latin-700-normal.woff2') format('woff2'); font-weight: 700; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #000; overflow: hidden; font-family: system-ui, -apple-system, sans-serif; }
+  #stage { position: relative; width: 1280px; height: 720px; overflow: hidden; }
+  canvas { display: block; width: 1280px; height: 720px; }
+
+  #brand {
+    position: absolute; left: 28px; top: 22px;
+    font: 700 22px/1.1 'Cap', sans-serif; letter-spacing: 2.2px; color: #38bdf8;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.65);
+  }
+  #brand span { display: block; font: 600 11px/1.3 monospace; letter-spacing: 1.5px; color: #cbd5e1; margin-top: 4px; }
+
+  /* IGNIS-style top-right Telemetry & Escalation HUD */
+  #hudCard {
+    position: absolute; right: 26px; top: 20px; width: 318px;
+    background: rgba(11, 18, 32, 0.86); border: 1.5px solid rgba(56, 189, 248, 0.45);
+    border-radius: 12px; padding: 12px 14px; color: #e2e8f0;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+  }
+  #hudTitle { font: 700 11px/1.2 monospace; letter-spacing: 1.2px; color: #94a3b8; margin-bottom: 8px; display: flex; justify-content: space-between; }
+  #hudGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin-bottom: 8px; }
+  .hm { background: rgba(15, 23, 42, 0.75); border: 1px solid #1e293b; border-radius: 7px; padding: 5px 8px; }
+  .hm .k { font: 600 10px/1.1 monospace; color: #94a3b8; }
+  .hm .v { font: 700 18px/1.2 system-ui, sans-serif; color: #f8fafc; margin-top: 2px; }
+  #hudStatus {
+    padding: 7px 10px; border-radius: 8px; font: 700 12px/1.25 monospace; text-align: center;
+    background: rgba(16, 185, 129, 0.2); border: 1px solid #10b981; color: #34d399;
+    letter-spacing: 0.5px;
+  }
+  #hudStatus.warn { background: rgba(245, 158, 11, 0.22); border-color: #f59e0b; color: #fbbf24; }
+  #hudStatus.danger { background: rgba(239, 68, 68, 0.26); border-color: #ef4444; color: #fca5a5; }
+
+  #cap {
+    position: absolute; left: 90px; right: 90px; bottom: 56px; text-align: center;
+    font: 700 40px/1.12 'Cap', sans-serif; color: #fff; letter-spacing: -0.3px;
+    text-shadow: 0 0 3px rgba(0,0,0,.75), 0 3px 12px rgba(0,0,0,.75), 0 0 24px rgba(0,0,0,.4);
+    -webkit-text-stroke: 0.7px rgba(0,0,0,.35);
+  }
+  #footnote {
+    position: absolute; left: 28px; right: 28px; bottom: 16px; text-align: center;
+    font: 500 12px/1.2 system-ui, sans-serif; color: rgba(226, 232, 240, 0.78);
+    text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+  }
+
+  #endcard {
+    position: absolute; inset: 0; background: #0a0f1c; opacity: 0; pointer-events: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  }
+  #endcard h1 { margin: 0; font: 700 54px/1.1 'Cap', sans-serif; letter-spacing: 5px; color: #f8fafc; }
+  #endcard .tag { margin-top: 14px; font: 700 20px/1.2 monospace; letter-spacing: 4px; color: #38bdf8; }
+  #endcard .specs { margin-top: 22px; font: 500 17px/1.5 system-ui, sans-serif; color: #cbd5e1; }
+  #endcard .disc { margin-top: 10px; font: 500 13px/1.4 system-ui, sans-serif; color: #64748b; }
+
+  #fade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+  #hud { display: none; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "./node_modules/three/build/three.module.js",
+  "three/addons/": "./node_modules/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="stage">
+  <div id="brand">PULSELINK 360<span>VK26-IITI-HT-0378 • HEALTH TECH</span></div>
+  <div id="hudCard">
+    <div id="hudTitle"><span>LIVE EDGE TELEMETRY</span><span id="hudLink">LTE + BLE</span></div>
+    <div id="hudGrid">
+      <div class="hm"><div class="k">HEART RATE</div><div class="v" id="hudHr">76 bpm</div></div>
+      <div class="hm"><div class="k">SpO2 / TEMP</div><div class="v" id="hudSpo2">98% • 36.7°</div></div>
+      <div class="hm"><div class="k">ACCEL / SQI</div><div class="v" id="hudAcc">1.0g • 94</div></div>
+      <div class="hm"><div class="k">GNSS FIX</div><div class="v" id="hudGps">LOCKED</div></div>
+    </div>
+    <div id="hudStatus">MONITORING • NORMAL</div>
+  </div>
+  <div id="endcard">
+    <h1>PULSELINK 360</h1>
+    <div class="tag">DETECT · NOTIFY · ESCALATE</div>
+    <div class="specs">≤ 35 g Wrist Wearable • ≤ 30 s Alert Dispatch • 60 s Caregiver → ER Escalation • Target &lt; ₹4,500 at scale</div>
+    <div class="disc">Illustrative 3D simulation of Stage-2 design targets (VK26-IITI-HT-0378); not empirical lab test results.</div>
+  </div>
+  <div id="fade"></div>
+  <div id="cap"></div>
+  <div id="footnote">Illustrative 3D simulation of Stage-2 design targets (VK26-IITI-HT-0378); not lab test results.</div>
+</div>
+<div id="hud"></div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

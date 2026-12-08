@@ -1,0 +1,20 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1280
+PlayResY: 720
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Cap,Arial,40,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,2.5,1.5,2,460,40,48,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.57,0:00:01.54,Cap,,0,0,0,,we designed PulseLink
+Dialogue: 0,0:00:01.54,0:00:03.00,Cap,,0,0,0,,360 a sub
+Dialogue: 0,0:00:03.00,0:00:04.22,Cap,,0,0,0,,thirty-five gram wrist
+Dialogue: 0,0:00:04.22,0:00:05.20,Cap,,0,0,0,,wearable combining
+Dialogue: 0,0:00:05.20,0:00:08.22,Cap,,0,0,0,,an nRF52840 controller
+Dialogue: 0,0:00:08.22,0:00:10.16,Cap,,0,0,0,,heart rate SpO2
+Dialogue: 0,0:00:10.16,0:00:11.88,Cap,,0,0,0,,skin temperature fifty-hertz
+Dialogue: 0,0:00:11.88,0:00:13.49,Cap,,0,0,0,,fall sensing and standalone
+Dialogue: 0,0:00:13.49,0:00:16.77,Cap,,0,0,0,,LTE Cat-1 with GPS

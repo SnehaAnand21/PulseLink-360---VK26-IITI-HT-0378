@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'Inter';font-weight:500;src:url(fonts/inter-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:600;src:url(fonts/inter-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:700;src:url(fonts/inter-700-normal.woff2) format('woff2')}
+@font-face{font-family:'JB';font-weight:500;src:url(fonts/jetbrains-mono-latin-500-normal.woff2) format('woff2')}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0b0c0e}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Inter',sans-serif;
+  background:radial-gradient(ellipse 80% 55% at 42% 48%,#1e2c44 0%,#101726 55%,#070b14 100%)}
+#c{position:absolute;left:0;top:0;width:1080px;height:1920px;display:block}
+#hd{position:absolute;left:95px;top:240px;font:500 24px 'JB';letter-spacing:.14em;color:#7d828a}
+#hd b{color:#e9e6e1;font-weight:600}
+svg{position:absolute;left:0;top:0}
+.lb{position:absolute;left:0;top:0;width:270px;opacity:0}
+.lb .n{font:500 24px 'JB';color:var(--accent);letter-spacing:.06em}
+.lb .t{margin-top:6px;font:600 30px/1.05 'Inter';color:#f3f1ed;letter-spacing:-.01em}
+.lb .s{margin-top:8px;font:500 19px 'JB';color:#9aa3b2}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="__DURATION__" data-fps="30" data-width="1080" data-height="1920">
+<canvas id="c" width="1080" height="1920"></canvas>
+<div id="hd"><b id="hdt"></b> / <span id="hds"></span></div>
+<svg width="1080" height="1920" viewBox="0 0 1080 1920" id="leads"></svg>
+<div id="labels"></div>
+<script type="module">
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const SPEC = __SPEC__;
+const TOTAL_DUR = Number(__DURATION__);
+document.documentElement.style.setProperty('--accent', SPEC.accent);
+document.getElementById('hdt').textContent = SPEC.title.toUpperCase();
+document.getElementById('hds').textContent = SPEC.subtitle.toUpperCase();
+window.__hf = window.__hf || {}; window.__hf.buildReady = window.__hf.buildReady || {};
+let built; window.__hf.buildReady.breakdown = new Promise((r) => { built = r; });
+await Promise.all([document.fonts.load('700 120px Inter'), document.fonts.load('500 30px JB'), document.fonts.load('600 46px Inter'), document.fonts.load('500 40px Inter')]);
+const W = 1080, H = 1920;
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const inOut3 = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, alpha: true });
+renderer.setSize(W, H, false); renderer.setPixelRatio(1); renderer.setClearColor(0x000000, 0);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
+const scene = new THREE.Scene();
+const pm = new THREE.PMREMGenerator(renderer);
+scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = .8;
+const key = new THREE.DirectionalLight(0xffffff, 2.3); key.position.set(-6, 12, 8); scene.add(key);
+const rim = new THREE.DirectionalLight(0x88ccff, 1.3); rim.position.set(8, 4, -6); scene.add(rim);
+scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x1a1b1e, .5));
+const camera = new THREE.PerspectiveCamera(26, W / H, .5, 200);
+camera.setViewOffset(W, H, 165, 0, W, H);
+
+// PulseLink 360 Wrist Unit Proportions (44 x 38 mm)
+const PW = 4.4, PL = 3.8, PR = 0.72;
+function rrShape(w, l, r, hole) {
+  const s = new THREE.Shape();
+  const x = -w / 2, y = -l / 2;
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0);
+  s.lineTo(x + w, y + l - r); s.absarc(x + w - r, y + l - r, r, 0, Math.PI / 2);
+  s.lineTo(x + r, y + l); s.absarc(x + r, y + l - r, r, Math.PI / 2, Math.PI);
+  s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5);
+  if (hole) s.holes.push(hole);
+  return s;
+}
+function slab(w, l, r, t, mat, bevel = .03, hole) {
+  const g = new THREE.ExtrudeGeometry(rrShape(w, l, r, hole), { depth: t, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel * .8, bevelSegments: 4, curveSegments: 24 });
+  g.rotateX(-Math.PI / 2);
+  return new THREE.Mesh(g, mat);
+}
+function faceUV(mesh, w, l) {
+  const g = mesh.geometry, p = g.attributes.position, uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) { uv[i * 2] = p.getX(i) / w + .5; uv[i * 2 + 1] = -p.getZ(i) / l + .5; }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+}
+const tex = (cw, ch, draw) => { const c = document.createElement('canvas'); c.width = cw; c.height = ch; draw(c.getContext('2d'), cw, ch); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+
+const parts = [];
+function part(y1) { const g = new THREE.Group(); g.userData.y1 = y1; scene.add(g); parts.push(g); return g; }
+
+// 0 Bottom Case + Polycarbonate Lens + Medical Silicone Strap
+const bot = part(0);
+{
+  const m = new THREE.MeshPhysicalMaterial({ color: 0x1e293b, roughness: .42, metalness: .15, clearcoat: .5 });
+  bot.add(slab(PW, PL, PR, .16, m));
+  const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.08, 48), new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, roughness: 0.08, clearcoat: 1, transparent: true, opacity: 0.72 }));
+  lens.position.set(0, 0.16, 0); bot.add(lens);
+  const strapM = new THREE.MeshStandardMaterial({ color: 0x263244, roughness: 0.78 });
+  const s1 = slab(2.3, 3.2, 0.3, 0.12, strapM, 0.02); s1.position.set(0, 0.02, -PL / 2 - 1.45); bot.add(s1);
+  const s2 = slab(2.3, 3.2, 0.3, 0.12, strapM, 0.02); s2.position.set(0, 0.02, PL / 2 + 1.45); bot.add(s2);
+}
+
+// 1 600 mAh LiPo Battery + MCP73831 Isolation
+const batLayer = part(1.45);
+{
+  const batT = tex(540, 440, (x, w, h) => {
+    const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#2c313c'); g.addColorStop(1, '#181c24'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    x.strokeStyle = 'rgba(255,255,255,.12)'; x.lineWidth = 4; x.strokeRect(20, 20, w - 40, h - 40);
+    x.fillStyle = '#fbbf24'; x.font = '600 44px Inter'; x.fillText('LiPo 3.7V', 50, 120);
+    x.fillStyle = '#e2e8f0'; x.font = '500 34px JB'; x.fillText('600 mAh • NTC 45C', 50, 180);
+    x.fillStyle = SPEC.accent; x.fillRect(50, h - 90, 90, 10);
+  });
+  const bm = new THREE.MeshStandardMaterial({ color: 0xffffff, map: batT, roughness: .5, metalness: .2 });
+  const bat = slab(3.1, 2.5, 0.25, 0.24, bm, 0.02); faceUV(bat, 3.1, 2.5); batLayer.add(bat);
+}
+
+// 2 Sensor Array Face (MAX30102 + MAX30205 + LIS3DH)
+const sensLayer = part(2.75);
+{
+  const sm = new THREE.MeshStandardMaterial({ color: 0x064e3b, roughness: .55, metalness: .25 });
+  sensLayer.add(slab(3.5, 2.9, 0.3, 0.08, sm, 0.015));
+  const ic = (w, h, d, col, x, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: col, metalness: 0.5, roughness: 0.35 })); b.position.set(x, 0.12, z); sensLayer.add(b); };
+  ic(0.85, 0.08, 0.6, 0x0ea5e9, 0, 0);        // MAX30102 PPG
+  ic(0.55, 0.06, 0.55, 0x10b981, -1.0, 0.5);   // MAX30205 Temp
+  ic(0.50, 0.06, 0.50, 0xf59e0b, 1.0, -0.5);   // LIS3DH Accel
+}
+
+// 3 Main PCB (nRF52840 + SIMCom A7672S LTE + GNSS + 1000uF Cap)
+const pcbLayer = part(4.05);
+{
+  const pcbT = tex(640, 540, (x, w, h) => {
+    x.fillStyle = '#0c2d24'; x.fillRect(0, 0, w, h);
+    x.strokeStyle = 'rgba(214,174,92,.6)'; x.lineWidth = 2.5;
+    for (let i = 0; i < 24; i++) { const y = 24 + i * 20; x.beginPath(); x.moveTo(15, y); x.lineTo(220 + (i * 41) % 180, y); x.lineTo(250 + (i * 41) % 180, y + 12); x.lineTo(w - 20, y + 12); x.stroke(); }
+  });
+  const pcb = slab(3.75, 3.15, 0.35, 0.1, new THREE.MeshStandardMaterial({ color: 0xffffff, map: pcbT, roughness: .55, metalness: .3 }), 0.015);
+  faceUV(pcb, 3.75, 3.15); pcbLayer.add(pcb);
+  const shield = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.9, roughness: 0.3 });
+  const mcu = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.12, 1.05), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 }));
+  mcu.position.set(-0.75, 0.17, -0.35); pcbLayer.add(mcu);
+  const lte = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.16, 1.15), shield);
+  lte.position.set(0.85, 0.19, 0.15); pcbLayer.add(lte);
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.25, 24), new THREE.MeshStandardMaterial({ color: 0x1d4ed8, metalness: 0.6 }));
+  cap.position.set(-0.8, 0.24, 0.85); pcbLayer.add(cap);
+}
+
+// 4 Alert Actuators Layer (Haptic Coin Motor + Piezo Buzzer)
+const actLayer = part(5.25);
+{
+  const base = slab(3.4, 2.8, 0.3, 0.05, new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 }), 0.01);
+  actLayer.add(base);
+  const vib = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.14, 32), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.9, roughness: 0.25 }));
+  vib.position.set(-0.8, 0.12, 0); actLayer.add(vib);
+  const buz = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.16, 32), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 }));
+  buz.position.set(0.8, 0.13, 0); actLayer.add(buz);
+}
+
+// 5 Top PETG Shell + Status Face + Red Side SOS Button
+const topLayer = part(6.55);
+{
+  const shell = slab(PW, PL, PR, 0.22, new THREE.MeshPhysicalMaterial({ color: 0x1e3a8a, roughness: .32, metalness: .18, clearcoat: .7 }), 0.03);
+  topLayer.add(shell);
+  const scrT = tex(640, 540, (x, w, h) => {
+    const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0b132b'); g.addColorStop(1, '#1c2541'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    x.strokeStyle = '#38bdf8'; x.lineWidth = 6; x.strokeRect(20, 20, w - 40, h - 40);
+    x.fillStyle = '#38bdf8'; x.textAlign = 'center'; x.font = '600 38px JB'; x.fillText('PULSELINK 360', w / 2, 125);
+    x.fillStyle = '#ffffff'; x.font = '700 105px Inter'; x.fillText(SPEC.time, w / 2, 290);
+    x.fillStyle = '#10b981'; x.font = '500 36px Inter'; x.fillText(SPEC.date, w / 2, 395);
+  });
+  const scr = slab(PW - 0.65, PL - 0.65, PR - 0.2, 0.02, new THREE.MeshStandardMaterial({ color: 0xffffff, map: scrT, emissive: 0xffffff, emissiveMap: scrT, emissiveIntensity: 0.85, roughness: 0.25 }), 0);
+  faceUV(scr, PW - 0.65, PL - 0.65); scr.position.y = 0.23; topLayer.add(scr);
+  const sos = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.85), new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x7f1d1d, roughness: 0.3 }));
+  sos.position.set(PW / 2 + 0.08, 0.12, -0.5); topLayer.add(sos);
+}
+
+const Y0 = [0, 0.16, 0.42, 0.52, 0.66, 0.74];
+const ORDER = [5, 4, 3, 2, 1, 0];
+const unit = new THREE.Group();
+parts.forEach(p => { scene.remove(p); unit.add(p); });
+scene.add(unit);
+
+const ANCHORS = [
+  [5, [PW / 2 + 0.08, 0.15, -0.5]],
+  [4, [1.0, 0.13, 0]],
+  [3, [1.4, 0.18, 0.15]],
+  [2, [1.2, 0.12, 0.4]],
+  [1, [1.5, 0.16, 0]],
+  [0, [PW / 2, 0.12, 0.8]],
+];
+const L = SPEC.labels.map((lb, i) => ['', lb[0], lb[1] || '', ANCHORS[i][0], ANCHORS[i][1]]).filter(l => l[1]);
+const LX = 680; let LY = L.map((_, i) => 430 + i * 178);
+const leads = document.getElementById('leads'), lab = document.getElementById('labels');
+const NS = 'http://www.w3.org/2000/svg';
+const lineEls = [], dotEls = [], labEls = [];
+L.forEach(([n, t, s], i) => {
+  const ln = document.createElementNS(NS, 'polyline'); ln.setAttribute('fill', 'none'); ln.setAttribute('stroke', '#c9ccd1'); ln.setAttribute('stroke-width', '2'); ln.setAttribute('opacity', 0);
+  const dt = document.createElementNS(NS, 'circle'); dt.setAttribute('r', 6); dt.setAttribute('fill', SPEC.accent); dt.setAttribute('opacity', 0);
+  leads.appendChild(ln); leads.appendChild(dt); lineEls.push(ln); dotEls.push(dt);
+  const d = document.createElement('div'); d.className = 'lb'; d.innerHTML = `<div class="n">${n}</div><div class="t">${t}</div><div class="s">${s}</div>`;
+  d.style.transform = `translate(${LX + 22}px,${LY[i] - 34}px)`; lab.appendChild(d); labEls.push(d);
+});
+const v = new THREE.Vector3();
+const proj = (obj, p) => { v.set(p[0], p[1], p[2]); obj.localToWorld(v); v.project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
+
+const T_EX = 0.5, T_EXD = 1.6, T_LB = 1.25;
+function renderAt(t) {
+  parts.forEach((p, i) => {
+    const k = ORDER.indexOf(i);
+    const e = inOut3(clamp((t - T_EX - k * .11) / T_EXD, 0, 1));
+    p.position.y = Y0[i] + (p.userData.y1 - Y0[i]) * e;
+  });
+  unit.rotation.y = THREE.MathUtils.degToRad(-32 + 28 * smooth(0, TOTAL_DUR, t));
+  unit.rotation.x = THREE.MathUtils.degToRad(2 * Math.sin(t * 1.1));
+  unit.position.y = 0.06 * Math.sin(t * 1.4);
+  const ex = smooth(T_EX, T_EX + T_EXD + .4, t);
+  const look = new THREE.Vector3(0, 0.5 + 2.9 * ex, 0);
+  const dist = 42 + 12 * ex, el = THREE.MathUtils.degToRad(34 - 8 * ex);
+  camera.position.set(look.x + dist * Math.cos(el) * .22, look.y + dist * Math.sin(el), look.z + dist * Math.cos(el));
+  camera.lookAt(look.x, look.y, look.z);
+  camera.updateMatrixWorld(); unit.updateMatrixWorld(true);
+  renderer.render(scene, camera);
+
+  L.forEach(([n, tt, s, pi, anchor], i) => {
+    const a = smooth(T_LB + i * .22, T_LB + i * .22 + .35, t);
+    const [ax, ay] = proj(parts[pi], anchor);
+    const ex2 = LX, ey = LY[i];
+    const mx = Math.max(ax + 40, ex2 - 90);
+    const pts = [[ax, ay], [mx, ey], [ex2, ey]];
+    const segs = [Math.hypot(pts[1][0] - ax, pts[1][1] - ay), ex2 - mx];
+    let rem = a * (segs[0] + segs[1]);
+    const out = [[ax, ay]];
+    if (rem <= segs[0]) out.push([ax + (pts[1][0] - ax) * rem / segs[0], ay + (pts[1][1] - ay) * rem / segs[0]]);
+    else { out.push(pts[1]); rem -= segs[0]; out.push([mx + rem, ey]); }
+    lineEls[i].setAttribute('points', out.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '));
+    lineEls[i].setAttribute('opacity', a > 0 ? .88 : 0);
+    dotEls[i].setAttribute('cx', ax); dotEls[i].setAttribute('cy', ay); dotEls[i].setAttribute('opacity', a > 0 ? 1 : 0);
+    const la = smooth(T_LB + i * .22 + .18, T_LB + i * .22 + .48, t);
+    labEls[i].style.opacity = la;
+    labEls[i].style.transform = `translate(${LX + 22 + 18 * (1 - la)}px,${LY[i] - 34}px)`;
+  });
+}
+renderAt(4.0);
+{
+  const ys = L.map(([n, tt, ss, pi, anchor]) => proj(parts[pi], anchor)[1]);
+  const order = ys.map((y, i) => [y, i]).sort((a, b) => a[0] - b[0]);
+  let prev = -1e9; const GAP = 162; const out = [];
+  order.forEach(([y, i]) => { const yy = Math.max(y, prev + GAP); out[i] = yy; prev = yy; });
+  const over = Math.max(0, prev - 1460); LY = out.map(y => Math.max(380, y - over));
+  order.forEach(([y, i], k) => { labEls[i].querySelector('.n').textContent = String(k + 1).padStart(2, '0'); });
+}
+window.addEventListener('hf-seek', (e) => renderAt(e.detail.time));
+renderAt(window.__hfThreeTime || 0);
+built(true);
+</script>
+</div>
+</body></html>

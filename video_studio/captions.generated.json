@@ -1,0 +1,179 @@
+[
+  [
+    0.1,
+    "If an elderly"
+  ],
+  [
+    0.74,
+    "patient collapses alone"
+  ],
+  [
+    2.04,
+    "at home some"
+  ],
+  [
+    2.92,
+    "people think a smartwatch"
+  ],
+  [
+    4.13,
+    "or manual SOS"
+  ],
+  [
+    5.22,
+    "button is enough"
+  ],
+  [
+    6.96,
+    "But during a cardiac"
+  ],
+  [
+    8.1,
+    "event or sudden"
+  ],
+  [
+    8.99,
+    "fall they cannot"
+  ],
+  [
+    9.94,
+    "press a button"
+  ],
+  [
+    10.98,
+    "Every minute without"
+  ],
+  [
+    11.89,
+    "help cuts survival"
+  ],
+  [
+    12.91,
+    "by up to ten"
+  ],
+  [
+    13.54,
+    "percent That is why"
+  ],
+  [
+    15.49,
+    "we designed PulseLink"
+  ],
+  [
+    16.46,
+    "360 a sub"
+  ],
+  [
+    17.92,
+    "thirty-five gram wrist"
+  ],
+  [
+    19.14,
+    "wearable combining"
+  ],
+  [
+    20.12,
+    "an nRF52840 controller"
+  ],
+  [
+    23.14,
+    "heart rate SpO2"
+  ],
+  [
+    25.08,
+    "skin temperature fifty-hertz"
+  ],
+  [
+    26.8,
+    "fall sensing and standalone"
+  ],
+  [
+    28.41,
+    "LTE Cat-1 with GPS"
+  ],
+  [
+    31.89,
+    "Motion gating suppresses"
+  ],
+  [
+    33.18,
+    "false readings while"
+  ],
+  [
+    34.13,
+    "moving On a real"
+  ],
+  [
+    35.37,
+    "fall or abnormal"
+  ],
+  [
+    36.5,
+    "vitals a thirty-second"
+  ],
+  [
+    37.95,
+    "haptic and buzzer"
+  ],
+  [
+    38.94,
+    "window lets the patient"
+  ],
+  [
+    40.16,
+    "cancel false alarms"
+  ],
+  [
+    42.35,
+    "If uncancelled PulseLink"
+  ],
+  [
+    43.85,
+    "360 alerts the caregiver"
+  ],
+  [
+    45.48,
+    "with live GPS"
+  ],
+  [
+    46.91,
+    "After sixty seconds"
+  ],
+  [
+    48.12,
+    "with no acknowledgement"
+  ],
+  [
+    49.27,
+    "it auto-escalates to the"
+  ],
+  [
+    50.4,
+    "emergency team with medical"
+  ],
+  [
+    51.94,
+    "history ready With SMS"
+  ],
+  [
+    54.42,
+    "and store-and-forward"
+  ],
+  [
+    55.37,
+    "fallback PulseLink"
+  ],
+  [
+    56.53,
+    "360 turns unnoticed"
+  ],
+  [
+    58.47,
+    "emergencies into a thirty-second"
+  ],
+  [
+    60.17,
+    "closed-loop response",
+    61.7
+  ]
+]

@@ -1,0 +1,896 @@
+{
+  "voice": "en-US-AndrewNeural",
+  "total_duration": 63.51,
+  "segments": [
+    {
+      "id": "shot1_hook",
+      "start": 0.0,
+      "speech_end": 6.41,
+      "end": 6.86,
+      "text": "If an elderly patient collapses alone at home, some people think a smartwatch or manual SOS button is enough."
+    },
+    {
+      "id": "shot2_twist",
+      "start": 6.86,
+      "speech_end": 14.37,
+      "end": 14.92,
+      "text": "But during a cardiac event or sudden fall, they cannot press a button. Every minute without help cuts survival by up to ten percent."
+    },
+    {
+      "id": "shot3_breakdown",
+      "start": 14.92,
+      "speech_end": 31.24,
+      "end": 31.79,
+      "text": "That is why we designed PulseLink 360: a sub thirty-five gram wrist wearable combining an nRF52840 controller, heart rate, SpO2, skin temperature, fifty-hertz fall sensing, and standalone LTE Cat-1 with GPS."
+    },
+    {
+      "id": "shot4_mechanism",
+      "start": 31.79,
+      "speech_end": 41.75,
+      "end": 42.25,
+      "text": "Motion gating suppresses false readings while moving. On a real fall or abnormal vitals, a thirty-second haptic and buzzer window lets the patient cancel false alarms."
+    },
+    {
+      "id": "shot5_escalation",
+      "start": 42.25,
+      "speech_end": 53.0,
+      "end": 53.5,
+      "text": "If uncancelled, PulseLink 360 alerts the caregiver with live GPS. After sixty seconds with no acknowledgement, it auto-escalates to the emergency team with medical history ready."
+    },
+    {
+      "id": "shot6_payoff",
+      "start": 53.5,
+      "speech_end": 61.71,
+      "end": 63.51,
+      "text": "With SMS and store-and-forward fallback, PulseLink 360 turns unnoticed emergencies into a thirty-second closed-loop response."
+    }
+  ],
+  "words": [
+    {
+      "word": "If",
+      "start": 0.1,
+      "end": 0.292,
+      "segment": "shot1_hook"
+    },
+    {
+      "word": "an",
+      "start": 0.304,
+      "end": 0.376,
+      "segment": "shot1_hook"
+    },
+    {
+      "word": "elderly",
+      "start": 0.388,
+      "end": 0.725,
+      "segment": "shot1_hook"
+    },
+    {
+      "word": "patient",
+      "start": 0.737,
+      "end": 1.17,
+      "segment": "shot1_hook"
+    },
+    {
+      "word": "collapses",
+      "start": 1.182,
+      "end": 1.699,
+      "segment": "shot1_hook"
+    },
+    {
+      "word": "alone",
+      "start": 1.711,
+      "end": 2.023,
+      "segment": "shot1_hook"
+    },
+    {
+      "word": "at",
+      "start": 2.035,
+      "end": 2.107,
+      "segment": "shot1_hook"
+    },
+    {
+      "word": "home",
+      "start": 2.119,
+      "end": 2.444,
+      "segment": "shot1_hook"
+    },
+    {
+      "word": "some",
+      "start": 2.756,
+      "end": 2.913,
+      "segment": "shot1_hook"
+    },
+    {
+      "word": "people",
+      "start": 2.925,
+      "end": 3.213,
+      "segment": "shot1_hook"
+    },
+    {
+      "word": "think",
+      "start": 3.225,
+      "end": 3.417,
+      "segment": "shot1_hook"
+    },
+    {
+      "word": "a",
+      "start": 3.429,
+      "end": 3.477,
+      "segment": "shot1_hook"
+    },
+    {
+      "word": "smartwatch",
+      "start": 3.489,
+      "end": 4.114,
+      "segment": "shot1_hook"
+    },
+    {
+      "word": "or",
+      "start": 4.126,
+      "end": 4.211,
+      "segment": "shot1_hook"
+    },
+    {
+      "word": "manual",
+      "start": 4.223,
+      "end": 4.691,
+      "segment": "shot1_hook"
+    },
+    {
+      "word": "SOS",
+      "start": 4.703,
+      "end": 5.208,
+      "segment": "shot1_hook"
+    },
+    {
+      "word": "button",
+      "start": 5.22,
+      "end": 5.521,
+      "segment": "shot1_hook"
+    },
+    {
+      "word": "is",
+      "start": 5.533,
+      "end": 5.653,
+      "segment": "shot1_hook"
+    },
+    {
+      "word": "enough",
+      "start": 5.665,
+      "end": 6.062,
+      "segment": "shot1_hook"
+    },
+    {
+      "word": "But",
+      "start": 6.96,
+      "end": 7.128,
+      "segment": "shot2_twist"
+    },
+    {
+      "word": "during",
+      "start": 7.14,
+      "end": 7.393,
+      "segment": "shot2_twist"
+    },
+    {
+      "word": "a",
+      "start": 7.405,
+      "end": 7.465,
+      "segment": "shot2_twist"
+    },
+    {
+      "word": "cardiac",
+      "start": 7.477,
+      "end": 8.078,
+      "segment": "shot2_twist"
+    },
+    {
+      "word": "event",
+      "start": 8.102,
+      "end": 8.402,
+      "segment": "shot2_twist"
+    },
+    {
+      "word": "or",
+      "start": 8.535,
+      "end": 8.643,
+      "segment": "shot2_twist"
+    },
+    {
+      "word": "sudden",
+      "start": 8.655,
+      "end": 8.979,
+      "segment": "shot2_twist"
+    },
+    {
+      "word": "fall",
+      "start": 8.991,
+      "end": 9.304,
+      "segment": "shot2_twist"
+    },
+    {
+      "word": "they",
+      "start": 9.472,
+      "end": 9.544,
+      "segment": "shot2_twist"
+    },
+    {
+      "word": "cannot",
+      "start": 9.556,
+      "end": 9.929,
+      "segment": "shot2_twist"
+    },
+    {
+      "word": "press",
+      "start": 9.941,
+      "end": 10.181,
+      "segment": "shot2_twist"
+    },
+    {
+      "word": "a",
+      "start": 10.193,
+      "end": 10.241,
+      "segment": "shot2_twist"
+    },
+    {
+      "word": "button",
+      "start": 10.253,
+      "end": 10.638,
+      "segment": "shot2_twist"
+    },
+    {
+      "word": "Every",
+      "start": 10.985,
+      "end": 11.285,
+      "segment": "shot2_twist"
+    },
+    {
+      "word": "minute",
+      "start": 11.297,
+      "end": 11.585,
+      "segment": "shot2_twist"
+    },
+    {
+      "word": "without",
+      "start": 11.597,
+      "end": 11.874,
+      "segment": "shot2_twist"
+    },
+    {
+      "word": "help",
+      "start": 11.886,
+      "end": 12.102,
+      "segment": "shot2_twist"
+    },
+    {
+      "word": "cuts",
+      "start": 12.114,
+      "end": 12.355,
+      "segment": "shot2_twist"
+    },
+    {
+      "word": "survival",
+      "start": 12.367,
+      "end": 12.896,
+      "segment": "shot2_twist"
+    },
+    {
+      "word": "by",
+      "start": 12.908,
+      "end": 13.088,
+      "segment": "shot2_twist"
+    },
+    {
+      "word": "up",
+      "start": 13.1,
+      "end": 13.22,
+      "segment": "shot2_twist"
+    },
+    {
+      "word": "to",
+      "start": 13.232,
+      "end": 13.304,
+      "segment": "shot2_twist"
+    },
+    {
+      "word": "ten",
+      "start": 13.316,
+      "end": 13.533,
+      "segment": "shot2_twist"
+    },
+    {
+      "word": "percent",
+      "start": 13.545,
+      "end": 14.025,
+      "segment": "shot2_twist"
+    },
+    {
+      "word": "That",
+      "start": 15.02,
+      "end": 15.212,
+      "segment": "shot3_breakdown"
+    },
+    {
+      "word": "is",
+      "start": 15.224,
+      "end": 15.308,
+      "segment": "shot3_breakdown"
+    },
+    {
+      "word": "why",
+      "start": 15.321,
+      "end": 15.477,
+      "segment": "shot3_breakdown"
+    },
+    {
+      "word": "we",
+      "start": 15.489,
+      "end": 15.585,
+      "segment": "shot3_breakdown"
+    },
+    {
+      "word": "designed",
+      "start": 15.597,
+      "end": 16.018,
+      "segment": "shot3_breakdown"
+    },
+    {
+      "word": "PulseLink",
+      "start": 16.03,
+      "end": 16.45,
+      "segment": "shot3_breakdown"
+    },
+    {
+      "word": "360",
+      "start": 16.462,
+      "end": 17.256,
+      "segment": "shot3_breakdown"
+    },
+    {
+      "word": "a",
+      "start": 17.592,
+      "end": 17.628,
+      "segment": "shot3_breakdown"
+    },
+    {
+      "word": "sub",
+      "start": 17.64,
+      "end": 17.905,
+      "segment": "shot3_breakdown"
+    },
+    {
+      "word": "thirty-five",
+      "start": 17.917,
+      "end": 18.554,
+      "segment": "shot3_breakdown"
+    },
+    {
+      "word": "gram",
+      "start": 18.566,
+      "end": 18.878,
+      "segment": "shot3_breakdown"
+    },
+    {
+      "word": "wrist",
+      "start": 18.89,
+      "end": 19.131,
+      "segment": "shot3_breakdown"
+    },
+    {
+      "word": "wearable",
+      "start": 19.143,
+      "end": 19.539,
+      "segment": "shot3_breakdown"
+    },
+    {
+      "word": "combining",
+      "start": 19.551,
+      "end": 20.104,
+      "segment": "shot3_breakdown"
+    },
+    {
+      "word": "an",
+      "start": 20.116,
+      "end": 20.236,
+      "segment": "shot3_breakdown"
+    },
+    {
+      "word": "nRF52840",
+      "start": 20.308,
+      "end": 22.256,
+      "segment": "shot3_breakdown"
+    },
+    {
+      "word": "controller",
+      "start": 22.268,
+      "end": 22.784,
+      "segment": "shot3_breakdown"
+    },
+    {
+      "word": "heart",
+      "start": 23.145,
+      "end": 23.349,
+      "segment": "shot3_breakdown"
+    },
+    {
+      "word": "rate",
+      "start": 23.361,
+      "end": 23.59,
+      "segment": "shot3_breakdown"
+    },
+    {
+      "word": "SpO2",
+      "start": 23.95,
+      "end": 24.72,
+      "segment": "shot3_breakdown"
+    },
+    {
+      "word": "skin",
+      "start": 25.08,
+      "end": 25.32,
+      "segment": "shot3_breakdown"
+    },
+    {
+      "word": "temperature",
+      "start": 25.332,
+      "end": 25.849,
+      "segment": "shot3_breakdown"
+    },
+    {
+      "word": "fifty-hertz",
+      "start": 26.246,
+      "end": 26.787,
+      "segment": "shot3_breakdown"
+    },
+    {
+      "word": "fall",
+      "start": 26.799,
+      "end": 27.015,
+      "segment": "shot3_breakdown"
+    },
+    {
+      "word": "sensing",
+      "start": 27.027,
+      "end": 27.496,
+      "segment": "shot3_breakdown"
+    },
+    {
+      "word": "and",
+      "start": 27.688,
+      "end": 27.76,
+      "segment": "shot3_breakdown"
+    },
+    {
+      "word": "standalone",
+      "start": 27.772,
+      "end": 28.397,
+      "segment": "shot3_breakdown"
+    },
+    {
+      "word": "LTE",
+      "start": 28.409,
+      "end": 28.854,
+      "segment": "shot3_breakdown"
+    },
+    {
+      "word": "Cat-1",
+      "start": 28.866,
+      "end": 29.982,
+      "segment": "shot3_breakdown"
+    },
+    {
+      "word": "with",
+      "start": 29.994,
+      "end": 30.102,
+      "segment": "shot3_breakdown"
+    },
+    {
+      "word": "GPS",
+      "start": 30.114,
+      "end": 30.883,
+      "segment": "shot3_breakdown"
+    },
+    {
+      "word": "Motion",
+      "start": 31.89,
+      "end": 32.335,
+      "segment": "shot4_mechanism"
+    },
+    {
+      "word": "gating",
+      "start": 32.347,
+      "end": 32.635,
+      "segment": "shot4_mechanism"
+    },
+    {
+      "word": "suppresses",
+      "start": 32.647,
+      "end": 33.164,
+      "segment": "shot4_mechanism"
+    },
+    {
+      "word": "false",
+      "start": 33.176,
+      "end": 33.525,
+      "segment": "shot4_mechanism"
+    },
+    {
+      "word": "readings",
+      "start": 33.537,
+      "end": 33.933,
+      "segment": "shot4_mechanism"
+    },
+    {
+      "word": "while",
+      "start": 33.945,
+      "end": 34.114,
+      "segment": "shot4_mechanism"
+    },
+    {
+      "word": "moving",
+      "start": 34.126,
+      "end": 34.498,
+      "segment": "shot4_mechanism"
+    },
+    {
+      "word": "On",
+      "start": 34.845,
+      "end": 35.025,
+      "segment": "shot4_mechanism"
+    },
+    {
+      "word": "a",
+      "start": 35.037,
+      "end": 35.073,
+      "segment": "shot4_mechanism"
+    },
+    {
+      "word": "real",
+      "start": 35.085,
+      "end": 35.362,
+      "segment": "shot4_mechanism"
+    },
+    {
+      "word": "fall",
+      "start": 35.374,
+      "end": 35.782,
+      "segment": "shot4_mechanism"
+    },
+    {
+      "word": "or",
+      "start": 35.794,
+      "end": 35.939,
+      "segment": "shot4_mechanism"
+    },
+    {
+      "word": "abnormal",
+      "start": 35.951,
+      "end": 36.491,
+      "segment": "shot4_mechanism"
+    },
+    {
+      "word": "vitals",
+      "start": 36.503,
+      "end": 36.972,
+      "segment": "shot4_mechanism"
+    },
+    {
+      "word": "a",
+      "start": 37.177,
+      "end": 37.225,
+      "segment": "shot4_mechanism"
+    },
+    {
+      "word": "thirty-second",
+      "start": 37.237,
+      "end": 37.934,
+      "segment": "shot4_mechanism"
+    },
+    {
+      "word": "haptic",
+      "start": 37.946,
+      "end": 38.426,
+      "segment": "shot4_mechanism"
+    },
+    {
+      "word": "and",
+      "start": 38.463,
+      "end": 38.547,
+      "segment": "shot4_mechanism"
+    },
+    {
+      "word": "buzzer",
+      "start": 38.571,
+      "end": 38.931,
+      "segment": "shot4_mechanism"
+    },
+    {
+      "word": "window",
+      "start": 38.943,
+      "end": 39.352,
+      "segment": "shot4_mechanism"
+    },
+    {
+      "word": "lets",
+      "start": 39.388,
+      "end": 39.58,
+      "segment": "shot4_mechanism"
+    },
+    {
+      "word": "the",
+      "start": 39.592,
+      "end": 39.689,
+      "segment": "shot4_mechanism"
+    },
+    {
+      "word": "patient",
+      "start": 39.701,
+      "end": 40.145,
+      "segment": "shot4_mechanism"
+    },
+    {
+      "word": "cancel",
+      "start": 40.157,
+      "end": 40.53,
+      "segment": "shot4_mechanism"
+    },
+    {
+      "word": "false",
+      "start": 40.542,
+      "end": 40.83,
+      "segment": "shot4_mechanism"
+    },
+    {
+      "word": "alarms",
+      "start": 40.842,
+      "end": 41.395,
+      "segment": "shot4_mechanism"
+    },
+    {
+      "word": "If",
+      "start": 42.35,
+      "end": 42.554,
+      "segment": "shot5_escalation"
+    },
+    {
+      "word": "uncancelled",
+      "start": 42.566,
+      "end": 43.203,
+      "segment": "shot5_escalation"
+    },
+    {
+      "word": "PulseLink",
+      "start": 43.408,
+      "end": 43.84,
+      "segment": "shot5_escalation"
+    },
+    {
+      "word": "360",
+      "start": 43.852,
+      "end": 44.525,
+      "segment": "shot5_escalation"
+    },
+    {
+      "word": "alerts",
+      "start": 44.538,
+      "end": 44.91,
+      "segment": "shot5_escalation"
+    },
+    {
+      "word": "the",
+      "start": 44.922,
+      "end": 45.006,
+      "segment": "shot5_escalation"
+    },
+    {
+      "word": "caregiver",
+      "start": 45.018,
+      "end": 45.451,
+      "segment": "shot5_escalation"
+    },
+    {
+      "word": "with",
+      "start": 45.475,
+      "end": 45.607,
+      "segment": "shot5_escalation"
+    },
+    {
+      "word": "live",
+      "start": 45.619,
+      "end": 45.932,
+      "segment": "shot5_escalation"
+    },
+    {
+      "word": "GPS.",
+      "start": 45.944,
+      "end": 46.569,
+      "segment": "shot5_escalation"
+    },
+    {
+      "word": "After",
+      "start": 46.915,
+      "end": 47.252,
+      "segment": "shot5_escalation"
+    },
+    {
+      "word": "sixty",
+      "start": 47.264,
+      "end": 47.673,
+      "segment": "shot5_escalation"
+    },
+    {
+      "word": "seconds",
+      "start": 47.685,
+      "end": 48.105,
+      "segment": "shot5_escalation"
+    },
+    {
+      "word": "with",
+      "start": 48.117,
+      "end": 48.249,
+      "segment": "shot5_escalation"
+    },
+    {
+      "word": "no",
+      "start": 48.262,
+      "end": 48.454,
+      "segment": "shot5_escalation"
+    },
+    {
+      "word": "acknowledgement",
+      "start": 48.466,
+      "end": 49.067,
+      "segment": "shot5_escalation"
+    },
+    {
+      "word": "it",
+      "start": 49.271,
+      "end": 49.355,
+      "segment": "shot5_escalation"
+    },
+    {
+      "word": "auto-escalates",
+      "start": 49.379,
+      "end": 50.173,
+      "segment": "shot5_escalation"
+    },
+    {
+      "word": "to",
+      "start": 50.185,
+      "end": 50.269,
+      "segment": "shot5_escalation"
+    },
+    {
+      "word": "the",
+      "start": 50.281,
+      "end": 50.389,
+      "segment": "shot5_escalation"
+    },
+    {
+      "word": "emergency",
+      "start": 50.401,
+      "end": 51.002,
+      "segment": "shot5_escalation"
+    },
+    {
+      "word": "team",
+      "start": 51.014,
+      "end": 51.278,
+      "segment": "shot5_escalation"
+    },
+    {
+      "word": "with",
+      "start": 51.302,
+      "end": 51.447,
+      "segment": "shot5_escalation"
+    },
+    {
+      "word": "medical",
+      "start": 51.459,
+      "end": 51.927,
+      "segment": "shot5_escalation"
+    },
+    {
+      "word": "history",
+      "start": 51.939,
+      "end": 52.336,
+      "segment": "shot5_escalation"
+    },
+    {
+      "word": "ready",
+      "start": 52.348,
+      "end": 52.637,
+      "segment": "shot5_escalation"
+    },
+    {
+      "word": "With",
+      "start": 53.6,
+      "end": 53.828,
+      "segment": "shot6_payoff"
+    },
+    {
+      "word": "SMS",
+      "start": 53.852,
+      "end": 54.405,
+      "segment": "shot6_payoff"
+    },
+    {
+      "word": "and",
+      "start": 54.417,
+      "end": 54.562,
+      "segment": "shot6_payoff"
+    },
+    {
+      "word": "store-and-forward",
+      "start": 54.574,
+      "end": 55.355,
+      "segment": "shot6_payoff"
+    },
+    {
+      "word": "fallback",
+      "start": 55.367,
+      "end": 55.992,
+      "segment": "shot6_payoff"
+    },
+    {
+      "word": "PulseLink",
+      "start": 56.1,
+      "end": 56.521,
+      "segment": "shot6_payoff"
+    },
+    {
+      "word": "360",
+      "start": 56.533,
+      "end": 57.482,
+      "segment": "shot6_payoff"
+    },
+    {
+      "word": "turns",
+      "start": 57.494,
+      "end": 57.903,
+      "segment": "shot6_payoff"
+    },
+    {
+      "word": "unnoticed",
+      "start": 57.915,
+      "end": 58.456,
+      "segment": "shot6_payoff"
+    },
+    {
+      "word": "emergencies",
+      "start": 58.468,
+      "end": 59.117,
+      "segment": "shot6_payoff"
+    },
+    {
+      "word": "into",
+      "start": 59.129,
+      "end": 59.345,
+      "segment": "shot6_payoff"
+    },
+    {
+      "word": "a",
+      "start": 59.357,
+      "end": 59.441,
+      "segment": "shot6_payoff"
+    },
+    {
+      "word": "thirty-second",
+      "start": 59.453,
+      "end": 60.163,
+      "segment": "shot6_payoff"
+    },
+    {
+      "word": "closed-loop",
+      "start": 60.175,
+      "end": 60.727,
+      "segment": "shot6_payoff"
+    },
+    {
+      "word": "response",
+      "start": 60.739,
+      "end": 61.352,
+      "segment": "shot6_payoff"
+    }
+  ]
+}

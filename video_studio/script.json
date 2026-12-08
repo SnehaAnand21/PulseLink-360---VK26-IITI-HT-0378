@@ -1,0 +1,8 @@
+[
+  "If an elderly patient collapses alone at home, some people think a smartwatch or manual SOS button is enough.",
+  "But during a cardiac event or sudden fall, they cannot press a button. Every minute without help cuts survival by up to ten percent.",
+  "That is why we designed PulseLink 360: a sub thirty-five gram wrist wearable combining an nRF52840 controller, heart rate, SpO2, skin temperature, fifty-hertz fall sensing, and standalone LTE Cat-1 with GPS.",
+  "Motion gating suppresses false readings while moving. On a real fall or abnormal vitals, a thirty-second haptic and buzzer window lets the patient cancel false alarms.",
+  "If uncancelled, PulseLink 360 alerts the caregiver with live GPS. After sixty seconds with no acknowledgement, it auto-escalates to the emergency team with medical history ready.",
+  "With SMS and store-and-forward fallback, PulseLink 360 turns unnoticed emergencies into a thirty-second closed-loop response."
+]
